@@ -2585,7 +2585,7 @@ render();
     const redirectTo = location.origin + location.pathname;
     sb.auth.signInWithOAuth({
       provider: "kakao",
-      options: { redirectTo, scopes: "profile_nickname profile_image" }
+      options: { redirectTo }
     }).then(({ error }) => {
       if (error) {
         setMsg("로그인 오류: " + error.message);
