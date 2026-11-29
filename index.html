@@ -800,6 +800,16 @@ body[data-zone="forge"] .log{box-sizing:border-box;height:56px;line-height:20px;
         </div>
       </div>
     </div>
+    <div class="card" style="margin-top:12px">
+      <h2 style="margin:0 0 6px 0">🐛 버그 제보</h2>
+      <div class="sub">발견한 버그를 보내주시면 개발자가 확인해 수정합니다. (24시간마다 1회 · 5~300자)</div>
+      <textarea id="bugInp" maxlength="300" rows="3" placeholder="어떤 상황에서 어떤 문제가 생겼는지 적어주세요 (5~300자)" style="width:100%;margin-top:8px;padding:8px 10px;border-radius:10px;border:1px solid rgba(255,255,255,.15);background:rgba(0,0,0,.3);color:#f4efe9;font:inherit;font-size:13px;resize:vertical"></textarea>
+      <div class="row" style="margin-top:6px;justify-content:space-between;align-items:center">
+        <span id="bugCnt" class="sub">0 / 300자</span>
+        <button class="btn p" id="bugBtn" type="button">제보 보내기</button>
+      </div>
+      <div class="sub" id="bugMsg" style="margin-top:6px"></div>
+    </div>
     <button class="rs" id="rs" style="margin-top:12px;width:100%">처음부터 다시 하기</button>
   </div>
 </div>
@@ -3123,6 +3133,51 @@ render();
     if(!b) return;
     curG = b.dataset.updg;
     renderUpdates();
+  });
+})();
+</script>
+<script>
+(function(){
+  const BUG_CD=86400000;
+  const inp=document.getElementById("bugInp"),cnt=document.getElementById("bugCnt"),btn=document.getElementById("bugBtn"),msg=document.getElementById("bugMsg");
+  function remMs(){
+    const ls=Number(localStorage.getItem("forge2_bug_ts")||0),st=(typeof S!=="undefined"&&S.lastBugTs)||0;
+    return Math.max(0,Math.max(ls,st)+BUG_CD-Date.now());
+  }
+  function fmtRem(ms){
+    const h=Math.floor(ms/3600000),m=Math.ceil((ms%3600000)/60000);
+    return h>0?(h+"시간 "+m+"분"):(m+"분");
+  }
+  function syncBugUI(){
+    if(!btn||!msg)return;
+    const r=remMs();
+    if(r>0){btn.disabled=true;msg.style.color="#ffd43b";msg.textContent="⏳ 다음 버그 제보까지 "+fmtRem(r)+" 남았어요.";}
+    else{btn.disabled=false;}
+  }
+  inp?.addEventListener("input",()=>{if(cnt)cnt.textContent=inp.value.length+" / 300자";});
+  document.getElementById("openSettings")?.addEventListener("click",syncBugUI);
+  btn?.addEventListener("click",async()=>{
+    const r=remMs();
+    if(r>0){syncBugUI();return;}
+    const txt=(inp?.value||"").trim();
+    if(txt.length<5){msg.style.color="#ff8787";msg.textContent="최소 5자 이상 입력해 주세요.";return;}
+    if(txt.length>300){msg.style.color="#ff8787";msg.textContent="최대 300자까지만 보낼 수 있어요.";return;}
+    if(!window._sb){msg.style.color="#ff8787";msg.textContent="서버에 연결되지 않았어요. 잠시 후 다시 시도해 주세요.";return;}
+    btn.disabled=true;msg.style.color="#b8c0d4";msg.textContent="전송 중…";
+    try{
+      const nick=typeof getNick==="function"?getNick():"플레이어";
+      const tab=typeof S!=="undefined"&&S.tab?S.tab:"mine";
+      const {error}=await window._sb.from("bug_reports").insert([{nick,tab,message:txt}]);
+      if(error)throw error;
+      const now=Date.now();
+      try{localStorage.setItem("forge2_bug_ts",String(now));}catch(e){}
+      if(typeof S!=="undefined"){S.lastBugTs=now;if(typeof save==="function")save();}
+      inp.value="";if(cnt)cnt.textContent="0 / 300자";
+      msg.style.color="#7be38a";msg.textContent="✅ 버그 제보가 접수되었어요! (24시간 후 다시 보낼 수 있어요)";
+    }catch(e){
+      btn.disabled=false;
+      msg.style.color="#ff8787";msg.textContent="전송 실패: "+(e&&e.message?e.message:"잠시 후 다시 시도해 주세요.");
+    }
   });
 })();
 </script>
