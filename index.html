@@ -1301,7 +1301,7 @@ function relicHtml(){
   const sg=(v,u="")=>(v>0?"+":"")+Math.round(v*100)/100+u;
   const hidBonus=Math.round(relVal("hid")*100)/100;
   return '<div class="card"><h2>고대 유물 '+owned+' / '+RELICS.length+'</h2>'
-    +'<div class="sub">레이드 보스 토벌 시 얻는 <b>알 수 없는 유물</b>과 골드로 고대 유물을 감정하세요. (보유: <b style="color:#ffd43b">'+(S.rstone||0)+'개</b> · 중복 유물 1개+골드로 강화)</div>'
+    +'<div class="sub">레이드 보스 토벌 시 얻는 <b>알 수 없는 유물</b>과 골드로 고대 유물을 감정하세요. (보유: <b style="color:#ffd43b">'+(S.rstone||0)+'개</b> )</div>'
     +'<div class="dex-sum">'
     +'<div><span>공격력</span><b>'+sg(relVal("atk"),"%")+'</b></div>'
     +'<div><span>채굴 속도</span><b>'+sg(relVal("mspd"),"%")+'</b></div>'
@@ -1322,7 +1322,7 @@ function relicHtml(){
       const cur=Math.round(r.v*lv*100)/100,nxt=Math.round(r.v*(lv+1)*100)/100;
       const fmtV=val=>(val>0?"+":"")+val+r.u;
       return '<div class="rel-card'+(lv===0?" locked":"")+'">'
-        +'<div><div><span class="rel-badge" style="color:'+g.c+'">'+g.n+'</span><b>'+r.n+'</b> '+(lv>0?'<span style="color:#ffd43b;font-weight:700">Lv.'+lv+(isMax?" (MAX)":"")+'</span>':'<span class="sub">(미발견)</span>')+'</div>'
+        +'<div><div><span class="rel-badge" style="color:'+g.c+'">'+g.n+'</span><b>'+r.n+'</b> '+(lv>0?'<span style="color:#ffd43b;font-weight:700">Lv.'+lv+(isMax?" (MAX)":"")+'</span> <span style="color:#66d9e8;font-size:12px;font-weight:700">(여분 '+relDup(r.id)+'개)</span>':'<span class="sub">(미발견)</span>')+'</div>'
         +'<div class="sub" style="margin-top:3px">'+r.d+' · '+(lv>0?'현재 <b>'+fmtV(cur)+'</b>'+(isMax?'':' → 다음 '+fmtV(nxt)):'Lv.1 기준 '+fmtV(r.v))+'</div></div>'
         +(lv>0&&!isMax?'<button class="btn p" data-act="rup" data-id="'+r.id+'" data-cost="'+c+'" data-reldup="'+r.id+'" '+(S.coins<c||relDup(r.id)<1?"disabled":"")+'>강화 (재료 '+relDup(r.id)+')<br><small>'+fmt(c)+'G + 동일1</small></button>':'')
         +'</div>';
