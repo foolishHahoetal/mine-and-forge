@@ -1027,7 +1027,7 @@ const MAX=99,GACHA=500,RATE=Array.from({length:MAX},(_,l)=>{
   if(l<90) return 7.5 - (l-80)*0.3;    // +80~+89강: 7.5% -> 4.8% (파괴 5% 구간)
   return Math.max(1.0, 4.2 - (l-90)*0.4); // +90~+98강: 4.2% -> 1.0% (파괴 10% 엔드 스펙)
 }).map(x=>Math.round(x*10)/10);
-const fresh=()=>({dex:{},rel:{},rstone:0,shards:0,tickets:{rel:0,up1:0,hid:0,lv70:0,lv85_90:0,up1_5:0},coins:120,pick:0,items:[],eq:null,id:1,tab:"mine",mpct:0.1,mpick:"black",last:"",cl:0,bs:0,auto:false,autoSell:-1,autoLegend:false,autoHidden:false,mhist:[],dexTab:"dex",ach:{},raidDaily:{d:"",n:0},bossDaily:{d:"",b7:0,b8:0},st:{mine:0,draw:0,enh:0,enhOk:0,maxLv:0,boss:0,evilRaid:0,dailyQ:0,potRoll:0,relDraw:0,mini:0,miniWin:0,blkStreak:0,maxCoins:120}});
+const fresh=()=>({dex:{},rel:{},relDup:{},rstone:0,shards:0,tickets:{rel:0,up1:0,hid:0,lv70:0,lv85_90:0,up1_5:0},coins:120,pick:0,items:[],eq:null,id:1,tab:"mine",mpct:0.1,mpick:"black",last:"",cl:0,bs:0,auto:false,autoSell:-1,autoLegend:false,autoHidden:false,mhist:[],dexTab:"dex",ach:{},raidDaily:{d:"",n:0},bossDaily:{d:"",b7:0,b8:0},st:{mine:0,draw:0,enh:0,enhOk:0,maxLv:0,boss:0,evilRaid:0,dailyQ:0,potRoll:0,relDraw:0,mini:0,miniWin:0,blkStreak:0,maxCoins:120}});
 let S=fresh();
 try{const r=localStorage.getItem("forge2");if(r){const p=JSON.parse(r);if(p&&p.items){S=Object.assign(fresh(),p);if(S.tab==="bet")S.tab="mini"}}}catch(e){}
 let cloudDirty=false;
@@ -1069,19 +1069,20 @@ const POT_TIERS=[
   {n:"신화",w:2,c:"#ff4d8d"}
 ];
 const POT_STATS=[
-  {st:"atk",    n:"공격력",              vals:[4,8,14,22,35]},
-  {st:"crit",   n:"치명타 확률",         vals:[1.5,3,5,8,12]},
-  {st:"cdmg",   n:"치명타 피해",         vals:[10,20,35,55,85]},
-  {st:"bdmg",   n:"보스·레이드 피해",    vals:[6,12,20,32,50]},
-  {st:"rdmg",   n:"레이드 보스 추가 피해",vals:[10,18,30,46,70]},
-  {st:"rew",    n:"보스·레이드 골드 보상",vals:[6,12,20,30,45]},
-  {st:"ore",    n:"광물 채굴 수익",      vals:[8,16,28,42,65]},
-  {st:"mspd",   n:"자동 채굴 속도",      vals:[5,10,16,24,35]},
-  {st:"jackpot",n:"채굴 잭팟 확률(2배)", vals:[2,4,7,11,16]}
+  {st:"atk",    n:"공격력",              vals:[2,4,7,11,17.5]},
+  {st:"crit",   n:"치명타 확률",         vals:[0.8,1.5,2.5,4,6]},
+  {st:"cdmg",   n:"치명타 피해",         vals:[2.5,5,8.5,13,20]},
+  {st:"bdmg",   n:"보스·레이드 피해",    vals:[1.5,3,5,7.5,10]},
+  {st:"rew",    n:"보스·레이드 골드 보상",vals:[3,6,10,15,22.5]},
+  {st:"ore",    n:"광물 채굴 수익",      vals:[4,8,14,21,32.5]},
+  {st:"mspd",   n:"자동 채굴 속도",      vals:[2.5,5,8,12,17.5]},
+  {st:"jackpot",n:"채굴 잭팟 확률(2배)", vals:[1,2,3.5,5.5,8]}
 ];
 const POT_OPEN_COST=5000000;
 const POT_ADD_COST={3:30000000,4:60000000};
-const potVal=(it,st)=>(it&&Array.isArray(it.pot))?it.pot.reduce((a,x)=>x.st===st?a+x.v:a,0):0;
+const potStatKey=st=>st==="rdmg"?"bdmg":st;
+const potStatVal=x=>{const s=POT_STATS.find(p=>p.st===potStatKey(x.st));return (s&&s.vals[x.t]!=null)?s.vals[x.t]:x.v;};
+const potVal=(it,st)=>(it&&Array.isArray(it.pot))?it.pot.reduce((a,x)=>potStatKey(x.st)===st?a+potStatVal(x):a,0):0;
 function potRollLine(){
   const t=roll(POT_TIERS.map(x=>x.w));
   const s=POT_STATS[(Math.random()*POT_STATS.length)|0];
@@ -1101,8 +1102,8 @@ function potHtml(it){
   const locks=it.pot.filter(x=>x.lk).length,maxL=it.pot.length-1,rc=potRollCost(it),addC=POT_ADD_COST[it.pot.length];
   return '<div class="pot-box"><div class="pot-hd"><b>🔮 잠재능력 ('+it.pot.length+' / 5줄)</b><span class="sub">잠금 '+locks+' / '+maxL+' (잠금당 비용 2배)</span></div>'
     +it.pot.map((x,idx)=>{
-      const tr=POT_TIERS[x.t]||POT_TIERS[0],stObj=POT_STATS.find(s=>s.st===x.st)||POT_STATS[0];
-      return '<div class="pot-row"><span><span class="pot-tier" style="color:'+tr.c+'">'+tr.n+'</span><b>'+stObj.n+' +'+x.v+'%</b></span>'
+      const tr=POT_TIERS[x.t]||POT_TIERS[0],stObj=POT_STATS.find(s=>s.st===potStatKey(x.st))||POT_STATS[0];
+      return '<div class="pot-row"><span><span class="pot-tier" style="color:'+tr.c+'">'+tr.n+'</span><b>'+stObj.n+' +'+potStatVal(x)+'%</b></span>'
         +'<button type="button" class="btn pot-lock'+(x.lk?" on":"")+'" data-act="potlock" data-id="'+it.id+'" data-idx="'+idx+'">'+(x.lk?"🔒 잠금":"🔓 해제")+'</button></div>';
     }).join("")
     +'<div class="pot-btns">'
@@ -1203,6 +1204,7 @@ const RELICS=[
   {id:29,n:"신의 축복이 깃든 망치",    g:4, st:"er",    v:0.7, u:"%p", d:"장비 강화 성공률 증가"}
 ];
 const relLv=id=>(S.rel&&S.rel[id])||0;
+const relDup=id=>(S.relDup&&S.relDup[id])||0;
 const relVal=st=>RELICS.reduce((a,r)=>r.st===st?a+r.v*relLv(r.id):a,0);
 const relUpCost=r=>Math.round((r.g+1)*2500000*Math.pow(1.6,relLv(r.id)));
 const stVal=k=>(S.st&&S.st[k])||0;
@@ -1264,8 +1266,8 @@ function drawRelic(cnt=1){
   const tot=RELIC_COST*cnt,rs=S.rstone||0;
   if(rs<cnt)return say("알 수 없는 유물이 부족해요. 레이드 보스를 잡아서 얻으세요! (필요: "+cnt+"개)");
   if(S.coins<tot)return say("골드가 부족해요. (필요: "+fmt(tot)+" 골드)");
-  S.rstone=rs-cnt;S.coins-=tot;if(!S.rel)S.rel={};
-  let unlocked=0,upped=0,refund=0,lastR=null;
+  S.rstone=rs-cnt;S.coins-=tot;if(!S.rel)S.rel={};if(!S.relDup)S.relDup={};
+  let unlocked=0,duped=0,refund=0,lastR=null;
   for(let k=0;k<cnt;k++){
     const g=roll(REL_G.map(x=>x.w));
     const pool=RELICS.filter(r=>r.g===g);
@@ -1273,24 +1275,25 @@ function drawRelic(cnt=1){
     lastR=r;
     const lv=relLv(r.id);
     if(lv===0){S.rel[r.id]=1;unlocked++}
-    else if(lv<RELIC_MAX){S.rel[r.id]=lv+1;upped++}
+    else if(lv<RELIC_MAX){S.relDup[r.id]=(S.relDup[r.id]||0)+1;duped++}
     else{const rf=Math.round(RELIC_COST*0.5);S.coins+=rf;refund+=rf}
   }
-  sfx(unlocked||upped?"up":"mine",2);
+  sfx(unlocked||duped?"up":"mine",2);
   if(cnt===1&&lastR){
     const g=REL_G[lastR.g];
     if(unlocked)say("🏺 새 유물 발견! ["+g.n+"] "+lastR.n+" (Lv.1)");
-    else if(upped)say("🏺 유물 중복 강화! "+lastR.n+" → Lv."+relLv(lastR.id));
+    else if(duped)say("🏺 중복 유물 획득! "+lastR.n+" (강화 재료 +1 · 보유 "+relDup(lastR.id)+"개)");
     else say("🏺 "+lastR.n+" 최대 레벨! +"+fmt(refund)+" 골드 환급");
   }else{
-    say("🏺 유물 "+cnt+"회 감정 완료! (신규 "+unlocked+" · 강화 "+upped+(refund?" · 환급 +"+fmt(refund)+"G":"")+")");
+    say("🏺 유물 "+cnt+"회 감정 완료! (신규 "+unlocked+" · 중복 재료 "+duped+(refund?" · 환급 +"+fmt(refund)+"G":"")+")");
   }
 }
 function upRelic(id){
   const r=RELICS.find(x=>x.id===id);if(!r)return;
   const lv=relLv(id);if(lv<=0||lv>=RELIC_MAX)return;
+  const dup=relDup(id);if(dup<1)return say("강화하려면 같은 유물 1개가 더 필요해요!");
   const c=relUpCost(r);if(S.coins<c)return say("골드가 부족해요.");
-  S.coins-=c;S.rel[id]=lv+1;sfx("up");
+  S.coins-=c;S.relDup[id]=dup-1;S.rel[id]=lv+1;sfx("up");
   say("🏺 "+r.n+" Lv."+(lv+1)+" 강화 성공!");
 }
 function relicHtml(){
@@ -1298,7 +1301,7 @@ function relicHtml(){
   const sg=(v,u="")=>(v>0?"+":"")+Math.round(v*100)/100+u;
   const hidBonus=Math.round(relVal("hid")*100)/100;
   return '<div class="card"><h2>고대 유물 '+owned+' / '+RELICS.length+'</h2>'
-    +'<div class="sub">레이드 보스 토벌 시 얻는 <b>알 수 없는 유물</b>과 골드로 고대 유물을 감정하세요. (보유: <b style="color:#ffd43b">'+(S.rstone||0)+'개</b> · 중복 시 자동 +1강)</div>'
+    +'<div class="sub">레이드 보스 토벌 시 얻는 <b>알 수 없는 유물</b>과 골드로 고대 유물을 감정하세요. (보유: <b style="color:#ffd43b">'+(S.rstone||0)+'개</b> · 중복 유물 1개+골드로 강화)</div>'
     +'<div class="dex-sum">'
     +'<div><span>공격력</span><b>'+sg(relVal("atk"),"%")+'</b></div>'
     +'<div><span>채굴 속도</span><b>'+sg(relVal("mspd"),"%")+'</b></div>'
@@ -1321,7 +1324,7 @@ function relicHtml(){
       return '<div class="rel-card'+(lv===0?" locked":"")+'">'
         +'<div><div><span class="rel-badge" style="color:'+g.c+'">'+g.n+'</span><b>'+r.n+'</b> '+(lv>0?'<span style="color:#ffd43b;font-weight:700">Lv.'+lv+(isMax?" (MAX)":"")+'</span>':'<span class="sub">(미발견)</span>')+'</div>'
         +'<div class="sub" style="margin-top:3px">'+r.d+' · '+(lv>0?'현재 <b>'+fmtV(cur)+'</b>'+(isMax?'':' → 다음 '+fmtV(nxt)):'Lv.1 기준 '+fmtV(r.v))+'</div></div>'
-        +(lv>0&&!isMax?'<button class="btn p" data-act="rup" data-id="'+r.id+'" data-cost="'+c+'" '+(S.coins<c?"disabled":"")+'>강화<br><small>'+fmt(c)+'G</small></button>':'')
+        +(lv>0&&!isMax?'<button class="btn p" data-act="rup" data-id="'+r.id+'" data-cost="'+c+'" data-reldup="'+r.id+'" '+(S.coins<c||relDup(r.id)<1?"disabled":"")+'>강화 (재료 '+relDup(r.id)+')<br><small>'+fmt(c)+'G + 동일1</small></button>':'')
         +'</div>';
     }).join("")+'</div>';
 }
@@ -1386,7 +1389,7 @@ function dexHtml(){
   return h;
 }
 const sell=it=>Math.round(GR[it.g].sv+2.4*GR[it.g].cm*Math.pow(it.lv,2.25));
-const ecost=it=>Math.round(8*Math.pow(it.lv+1,1.25)*GR[it.g].cm*costM());
+const ecost=it=>Math.round(32*Math.pow(it.lv+1,1.25)*GR[it.g].cm*costM());
 const pcost=()=>Math.round(50*Math.pow(1.6,S.pick));
 const roll=ws=>{let r=Math.random()*ws.reduce((a,b)=>a+b,0);for(let i=0;i<ws.length;i++){r-=ws[i];if(r<=0)return i}return 0};
 const say=t=>{S.last=t;$("log").textContent=t};
@@ -1854,7 +1857,7 @@ function myRaidPlayer(){
   return R.players.find(p=>p.id===id)||null;
 }
 function calcRaidHit(e,hp,max){
-  const en=evilName(e),c=Math.random()<(.12+(totVal("crit")+potVal(e,"crit"))/100+(en==="악신의 천벌검"?.15:0)),s=sk(e);let d=pw(e)*(.8+Math.random()*.4)*(c?(2+(totVal("cdmg")+potVal(e,"cdmg"))/100+(en==="악신의 천벌검"?.35:0)):1)*(1+(totVal("rdmg")+potVal(e,"bdmg")+potVal(e,"rdmg"))/100);
+  const en=evilName(e),c=Math.random()<(.12+(totVal("crit")+potVal(e,"crit"))/100+(en==="악신의 천벌검"?.15:0)),s=sk(e);let d=pw(e)*(.8+Math.random()*.4)*(c?(2+(totVal("cdmg")+potVal(e,"cdmg"))/100+(en==="악신의 천벌검"?.35:0)):1)*(1+(totVal("rdmg")+potVal(e,"bdmg"))/100);
   R_HIT_N++;let tag="";
   if(s&&s.id==="storm"&&R_HIT_N%8===0){d*=3;tag=" 폭풍 연타!"}
   if(s&&s.id==="exec"&&hp<=max*.2){d*=1.5;tag=" 처형!"}
@@ -2743,7 +2746,7 @@ if($("couponBtn"))$("couponBtn").onclick=()=>{
 };
 let lastMineT=Date.now();
 setInterval(()=>{const iv=Math.max(250,Math.round(1000/(1+(totVal("mspd")+potVal(eqItem(),"mspd"))/100)));if(Date.now()-lastMineT>=iv){lastMineT=Date.now();mine(true)}},200);
-setInterval(()=>{save(true);$("coins").textContent=fmt(cash())+" 골드";FX.coins(cash(),1);if(S.tab==="mine")$("log").textContent=S.last;document.querySelectorAll("button[data-cost]").forEach(x=>{x.disabled=cash()<+x.dataset.cost||(x.dataset.rstone&&(S.rstone||0)<+x.dataset.rstone)});},1000);
+setInterval(()=>{save(true);$("coins").textContent=fmt(cash())+" 골드";FX.coins(cash(),1);if(S.tab==="mine")$("log").textContent=S.last;document.querySelectorAll("button[data-cost]").forEach(x=>{x.disabled=cash()<+x.dataset.cost||(x.dataset.rstone&&(S.rstone||0)<+x.dataset.rstone)||(x.dataset.reldup!==undefined&&relDup(+x.dataset.reldup)<1)});},1000);
 setInterval(()=>{if(!F)return;const t=F.end-Date.now();if(t<=0){F=null;say("시간 초과… 패배");sfx("fail");FX.timeout();render();return}const h=$("bhp"),n=$("bn"),tb=$("btbar");if(tb)tb.style.width=Math.max(0,Math.min(100,t/((F.tot||30000)/100)))+"%";if(h)h.style.width=Math.max(0,F.hp/F.max*100)+"%";if(n)n.textContent=fmt(Math.max(0,F.hp))},100);
 let lastMinePtrT=0,lastBossPtrT=0,lastRaidPtrT=0,lastDodgePtrT=0;
 const ACTIVE_ACT_PTRS=new Set();
@@ -2763,7 +2766,7 @@ function mineTap(){
   save();
   $("coins").textContent=fmt(cash())+" 골드";
   $("log").textContent=S.last;
-  document.querySelectorAll("button[data-cost]").forEach(x=>{x.disabled=cash()<+x.dataset.cost||(x.dataset.rstone&&(S.rstone||0)<+x.dataset.rstone)});
+  document.querySelectorAll("button[data-cost]").forEach(x=>{x.disabled=cash()<+x.dataset.cost||(x.dataset.rstone&&(S.rstone||0)<+x.dataset.rstone)||(x.dataset.reldup!==undefined&&relDup(+x.dataset.reldup)<1)});
 }
 function bossAtkTap(){
   atk();
