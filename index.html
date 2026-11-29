@@ -1024,7 +1024,7 @@ const pw=it=>Math.round(GR[it.g].p*(1+it.lv*.046)*atkM()*(1+potVal(it,"atk")/100
 
 const SHARD_GAIN=[1,2,5,15,40,80,1];
 const sellShards=it=>SHARD_GAIN[it.g]||1;
-const repairCost=it=>Math.max(500,Math.round(((it.g+1)*10+it.lv*0.8)*100));
+const repairCost=it=>Math.max(50,Math.round(((it.g+1)*10+it.lv*0.8)*10));
 const fuseMat=it=>{
   if(!it||it.g<4||it.g>5)return null;
   const cands=S.items.filter(x=>x.id!==it.id&&x.g===it.g&&x.nm===it.nm&&!x.broken&&!x.fav&&x.id!==S.eq);
@@ -1066,7 +1066,7 @@ const POT_STATS=[
   {st:"mspd",   n:"자동 채굴 속도",      vals:[5,10,16,24,35]},
   {st:"jackpot",n:"채굴 잭팟 확률(2배)", vals:[2,4,7,11,16]}
 ];
-const POT_OPEN_COST=10000000;
+const POT_OPEN_COST=5000000;
 const POT_ADD_COST={3:30000000,4:60000000};
 const potVal=(it,st)=>(it&&Array.isArray(it.pot))?it.pot.reduce((a,x)=>x.st===st?a+x.v:a,0):0;
 function potRollLine(){
