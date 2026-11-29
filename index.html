@@ -796,6 +796,8 @@ body[data-zone="forge"] .log{box-sizing:border-box;height:56px;line-height:20px;
         <div class="row" style="gap:8px;align-items:center">
           <span id="cloudUserBadge" class="cloud-badge" style="display:none"><span class="cloud-dot"></span><span id="cloudUserName">로그인됨</span></span>
           <button id="kakaoLogin" class="kakao-btn" type="button">💬 카카오 로그인</button>
+          <button id="cloudSaveNow" class="btn p" type="button" style="display:none;padding:6px 10px;font-size:12px">☁️ 지금 저장</button>
+          <button id="cloudLoadNow" class="btn" type="button" style="display:none;padding:6px 10px;font-size:12px">☁️ 불러오기</button>
           <button id="kakaoLogout" type="button" style="display:none">로그아웃</button>
         </div>
       </div>
@@ -1029,7 +1031,7 @@ const fresh=()=>({dex:{},rel:{},rstone:0,shards:0,tickets:{rel:0,up1:0,hid:0,lv7
 let S=fresh();
 try{const r=localStorage.getItem("forge2");if(r){const p=JSON.parse(r);if(p&&p.items){S=Object.assign(fresh(),p);if(S.tab==="bet")S.tab="mini"}}}catch(e){}
 let cloudDirty=false;
-const $=id=>document.getElementById(id),save=()=>{try{S.lastSeen=Date.now();localStorage.setItem("forge2",JSON.stringify(S));localStorage.setItem("forge2_ts",String(Date.now()));cloudDirty=true}catch(e){}};
+const $=id=>document.getElementById(id),save=(passive)=>{try{S.lastSeen=Date.now();localStorage.setItem("forge2",JSON.stringify(S));if(!passive){localStorage.setItem("forge2_ts",String(Date.now()));cloudDirty=true}}catch(e){}};
 const fmt=n=>Math.round(n).toLocaleString("ko-KR");
 const pw=it=>Math.round(GR[it.g].p*(1+it.lv*.046)*atkM()*(1+potVal(it,"atk")/100)*(1+(it.fus||0)*0.1));
 
@@ -2741,7 +2743,7 @@ if($("couponBtn"))$("couponBtn").onclick=()=>{
 };
 let lastMineT=Date.now();
 setInterval(()=>{const iv=Math.max(250,Math.round(1000/(1+(totVal("mspd")+potVal(eqItem(),"mspd"))/100)));if(Date.now()-lastMineT>=iv){lastMineT=Date.now();mine(true)}},200);
-setInterval(()=>{save();$("coins").textContent=fmt(cash())+" 골드";FX.coins(cash(),1);if(S.tab==="mine")$("log").textContent=S.last;document.querySelectorAll("button[data-cost]").forEach(x=>{x.disabled=cash()<+x.dataset.cost||(x.dataset.rstone&&(S.rstone||0)<+x.dataset.rstone)});},1000);
+setInterval(()=>{save(true);$("coins").textContent=fmt(cash())+" 골드";FX.coins(cash(),1);if(S.tab==="mine")$("log").textContent=S.last;document.querySelectorAll("button[data-cost]").forEach(x=>{x.disabled=cash()<+x.dataset.cost||(x.dataset.rstone&&(S.rstone||0)<+x.dataset.rstone)});},1000);
 setInterval(()=>{if(!F)return;const t=F.end-Date.now();if(t<=0){F=null;say("시간 초과… 패배");sfx("fail");FX.timeout();render();return}const h=$("bhp"),n=$("bn"),tb=$("btbar");if(tb)tb.style.width=Math.max(0,Math.min(100,t/((F.tot||30000)/100)))+"%";if(h)h.style.width=Math.max(0,F.hp/F.max*100)+"%";if(n)n.textContent=fmt(Math.max(0,F.hp))},100);
 let lastMinePtrT=0,lastBossPtrT=0,lastRaidPtrT=0,lastDodgePtrT=0;
 const ACTIVE_ACT_PTRS=new Set();
@@ -2832,6 +2834,8 @@ render();
   const startMsg = $("startMsg");
   const loginBtn = $("kakaoLogin");
   const logoutBtn = $("kakaoLogout");
+  const saveNowBtn = $("cloudSaveNow");
+  const loadNowBtn = $("cloudLoadNow");
   const badge = $("cloudUserBadge");
   const nameEl = $("cloudUserName");
   const msgEl = $("cloudMsg");
@@ -2946,6 +2950,8 @@ render();
     window._cloudUserId = cloudUser ? cloudUser.id : null;
     const loggedIn = !!cloudUser;
     if (loginBtn) loginBtn.style.display = loggedIn ? "none" : "inline-flex";
+    if (saveNowBtn) saveNowBtn.style.display = loggedIn ? "inline-block" : "none";
+    if (loadNowBtn) loadNowBtn.style.display = loggedIn ? "inline-block" : "none";
     if (logoutBtn) logoutBtn.style.display = loggedIn ? "inline-block" : "none";
     if (badge) badge.style.display = loggedIn ? "inline-flex" : "none";
     const meta = loggedIn ? (cloudUser.user_metadata || {}) : {};
@@ -2995,6 +3001,7 @@ render();
         if (insErr) throw insErr;
       }
       localStorage.setItem("forge2_ts", String(now));
+      localStorage.setItem("forge2_cloud_uid", cloudUser.id);
       cloudDirty = false;
       setMsg("클라우드 자동 저장됨 (" + new Date(now).toLocaleTimeString() + ")");
     } catch (e) {
@@ -3026,7 +3033,8 @@ render();
       const remote = rows[0].save_data;
       const remoteTs = Number(remote._savedAt || Date.parse(rows[0].created_at) || 0);
       const localTs = Number(localStorage.getItem("forge2_ts") || 0);
-      if (autoMode && localTs > remoteTs && (S.coins > 120 || (S.items && S.items.length > 1))) {
+      const localUid = localStorage.getItem("forge2_cloud_uid") || "";
+      if (autoMode && localUid === cloudUser.id && localTs > remoteTs && (S.coins > 120 || (S.items && S.items.length > 1))) {
         cloudBusy = false;
         await cloudSave(true);
         return;
@@ -3035,6 +3043,7 @@ render();
       delete clean._savedAt;
       applySave(clean);
       localStorage.setItem("forge2_ts", String(remoteTs || Date.now()));
+      localStorage.setItem("forge2_cloud_uid", cloudUser.id);
       cloudDirty = false;
       setMsg("클라우드 불러오기 완료 (" + new Date(remoteTs || Date.now()).toLocaleTimeString() + ")");
     } catch (e) {
@@ -3045,6 +3054,8 @@ render();
   }
 
   if (loginBtn) loginBtn.onclick = startKakaoLogin;
+  if (saveNowBtn) saveNowBtn.onclick = () => cloudSave(false);
+  if (loadNowBtn) loadNowBtn.onclick = () => cloudLoad(false);
   if (logoutBtn) {
     logoutBtn.onclick = async () => {
       if (cloudDirty) await cloudSave(true);
