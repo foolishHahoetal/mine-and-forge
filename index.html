@@ -780,6 +780,18 @@ body[data-zone="relic"] .btn.p{background:linear-gradient(180deg,#d99b26,#a86f0c
 #updateModal{position:fixed;inset:0;z-index:10050;display:none;align-items:center;justify-content:center;padding:14px;background:rgba(8,6,12,.82);backdrop-filter:blur(6px)}#updateModal.open{display:flex}.upd-card{width:100%;max-width:720px;max-height:88vh;overflow-y:auto;background:#16101b;border:1.5px solid rgba(255,212,59,.42);border-radius:18px;padding:18px;box-shadow:0 20px 50px rgba(0,0,0,.7);color:#f4efe9}.upd-hd{display:flex;align-items:center;justify-content:space-between;gap:10px;padding-bottom:12px;border-bottom:1px solid rgba(255,255,255,.1);margin-bottom:14px}.upd-sec{margin-top:16px}.upd-sec h3{margin:0 0 8px;font-size:15px;color:#ffd43b}.upd-bgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}.upd-bcard{background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.1);border-radius:12px;overflow:hidden}.upd-bcard img{width:100%;height:96px;object-fit:cover;display:block}.upd-bcard .binfo{padding:8px 10px;font-size:12px;color:#cfc5ba}.upd-bcard .binfo b{display:block;font-size:13px;margin-bottom:2px}.upd-wgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:8px;margin-top:8px}.upd-witem{display:flex;align-items:center;gap:9px;padding:8px;border-radius:11px;background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.09);font-size:12px}.upd-tabs{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:8px}.upd-list{margin:0;padding-left:18px;font-size:13px;color:#ded5cc}.upd-list li{margin-bottom:4px}
 .pot-box{margin-top:10px;padding:10px 12px;border-radius:12px;background:rgba(255,255,255,.035);border:1px solid rgba(177,151,252,.28)}.pot-hd{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:6px;font-size:13px}.pot-row{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:5px 8px;border-radius:8px;background:rgba(0,0,0,.28);border:1px solid rgba(255,255,255,.06);margin-top:4px;font-size:12.5px}.pot-tier{font-size:11px;font-weight:700;padding:1px 6px;border-radius:6px;margin-right:6px;border:1px solid currentColor}.pot-lock{padding:3px 8px;font-size:11px;border-radius:7px}.pot-lock.on{background:rgba(255,212,59,.18);border-color:#ffd43b;color:#ffd43b}.pot-btns{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
 .fbar{height:8px;border-radius:99px;background:rgba(255,255,255,.08);margin-top:6px;overflow:hidden;border:1px solid rgba(255,169,77,.25)}.fbar>i{display:block;height:100%;width:0%;background:linear-gradient(90deg,#ff922b,#ffd43b);transition:width .1s linear}.fbar.hot{border-color:#ffd43b;box-shadow:0 0 12px rgba(255,212,59,.55)}.fbar.hot>i{background:linear-gradient(90deg,#ff4d6d,#ffd43b,#fff3bf)}.stun-badge{display:none;margin:6px auto 0;padding:3px 12px;border-radius:999px;font-size:12px;font-weight:800;color:#ffe066;background:rgba(132,94,247,.28);border:1px solid #b197fc;box-shadow:0 0 12px rgba(177,151,252,.45)}.stun-badge.on{display:inline-block}#rbstage.stunned{box-shadow:0 0 26px rgba(177,151,252,.7),inset 0 0 18px rgba(255,212,59,.35)!important;border-color:#ffd43b!important}
+
+.rank-subtabs{display:flex;gap:6px;margin-bottom:10px}
+.rank-subtabs button{flex:1;padding:8px 6px;border-radius:10px;border:1px solid #2b2f3f;background:#181b26;color:#aeb4c6;font-weight:700;font-size:12px;cursor:pointer}
+.rank-subtabs button.on{background:rgba(255,212,59,.14);border-color:#ffd43b;color:#ffd43b}
+.medal-wrap{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.medal-badge{display:inline-flex;align-items:center;gap:4px;padding:4px 9px;border-radius:999px;font-size:12px;font-weight:700;background:rgba(255,212,59,.14);border:1px solid rgba(255,212,59,.45);color:#ffd43b}
+.medal-badge.off{opacity:.42;background:#161923;border-color:#2b2f3f;color:#8e95a8}
+.rank-row{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:8px 10px;border-radius:10px;background:#141722;border:1px solid #242838;margin-top:6px;font-size:13px}
+.rank-row.me{border-color:#ffd43b;background:rgba(255,212,59,.08)}
+.rank-pos{min-width:28px;font-weight:800;text-align:center}
+.dummy-stage{border-color:#ffa94d;background:radial-gradient(circle at 50% 60%,rgba(255,169,77,.22),rgba(0,0,0,.22))}
+.dummy-art{font-size:56px;line-height:1.1;filter:drop-shadow(0 6px 12px rgba(0,0,0,.5))}
 </style>
 <script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
 <style>
@@ -1080,7 +1092,7 @@ const MAX=99,GACHA=500,RATE=Array.from({length:MAX},(_,l)=>{
   if(l<90) return 7.5 - (l-80)*0.3;    // +80~+89강: 7.5% -> 4.8% (파괴 5% 구간)
   return Math.max(1.0, 4.2 - (l-90)*0.4); // +90~+98강: 4.2% -> 1.0% (파괴 10% 엔드 스펙)
 }).map(x=>Math.round(x*10)/10);
-const fresh=()=>({dex:{},rel:{},relDup:{},relShards:{0:0,1:0,2:0,3:0,4:0},dngTab:"boar",dngProg:{boar:0,relic:0,ghost:0},dngSel:{boar:0,relic:0,ghost:0},ghostKills:{bat:0,fear:0,veil:0,fox:0,reaper:0},dngDaily:null,rstone:0,shards:0,prot:0,useProt:false,tickets:{rel:0,up1:0,hid:0,lv70:0,lv85_90:0,up1_5:0},coins:120,pick:0,items:[],eq:null,id:1,tab:"mine",mpct:0.1,mpick:"black",last:"",cl:0,bs:0,auto:false,autoSell:-1,autoLegend:false,autoHidden:false,mhist:[],dexTab:"dex",ach:{},raidDaily:{d:"",n:0},bossDaily:{d:"",b7:0,b8:0},st:{mine:0,draw:0,enh:0,enhOk:0,maxLv:0,boss:0,evilRaid:0,dailyQ:0,potRoll:0,relDraw:0,mini:0,miniWin:0,blkStreak:0,maxCoins:120}});
+const fresh=()=>({dex:{},rel:{},relDup:{},relShards:{0:0,1:0,2:0,3:0,4:0},dngTab:"boar",dngProg:{boar:0,relic:0,ghost:0},dngSel:{boar:0,relic:0,ghost:0},ghostKills:{bat:0,fear:0,veil:0,fox:0,reaper:0},dngDaily:null,rstone:0,shards:0,prot:0,useProt:false,tickets:{rel:0,up1:0,hid:0,lv70:0,lv85_90:0,up1_5:0},coins:120,pick:0,items:[],eq:null,id:1,tab:"mine",mpct:0.1,mpick:"black",last:"",cl:0,bs:0,auto:false,autoSell:-1,autoLegend:false,autoHidden:false,mhist:[],dexTab:"dex",ach:{},raidDaily:{d:"",n:0},bossDaily:{d:"",b7:0,b8:0},rank:{bestDmg:0,enh99At:0,brokenCnt:0},rankTab:"dps",st:{mine:0,draw:0,enh:0,enhOk:0,maxLv:0,boss:0,evilRaid:0,dailyQ:0,potRoll:0,relDraw:0,mini:0,miniWin:0,blkStreak:0,maxCoins:120}});
 let S=fresh();
 try{const r=localStorage.getItem("forge2");if(r){const p=JSON.parse(r);if(p&&p.items){S=Object.assign(fresh(),p);if(S.tab==="bet")S.tab="mini"}}}catch(e){}
 let cloudDirty=false;
@@ -1404,8 +1416,8 @@ function dexSync(){if(!S.dex||S.dexV!==70){S.dex={};S.dexV=70}S.items.forEach(it
 function qstHtml(){
   const q=ensureQst(),dOk=qstDailyDone(),wOk=qstWeeklyDone();
   const rowHtml=(list,map)=>list.map(x=>{const cur=Math.min(x.req,map[x.k]||0),done=cur>=x.req;return '<div class="ach-item '+(done?"on":"off")+'"><div><div class="ach-title">'+(done?"✔ ":"🔒 ")+x.n+'</div><div class="ach-prog">'+fmt(cur)+' / '+fmt(x.req)+'</div></div><div class="ach-rw">'+(done?"완료":"진행 중")+'</div></div>'}).join("");
-  return '<div class="card"><h2>📅 일일 퀘스트 (7개 중 5개 이상)</h2><div class="sub">매일 초기화 · 7개 중 <b>5개 이상</b> 완료 시 <b>유물 선택(뽑기)권 1개</b> 지급 (레이드 탭에서 사용)</div><div class="ach-list" style="margin-top:8px">'+rowHtml(DAILY_Q,q.dm)+'</div><button class="btn '+(dOk&&!q.dc?"p":"")+'" style="width:100%;margin-top:10px;padding:10px" data-act="qclaim" data-qt="daily" '+(dOk&&!q.dc?"":"disabled")+'>'+(q.dc?"✔ 오늘 보상 수령 완료":dOk?"🎁 유물 선택권 1개 받기":"5개 이상 완료 시 수령 가능 ("+qstDailyCnt()+" / 5)")+'</button></div>'
-    +'<div class="card"><h2>🗓️ 주간 퀘스트 (7개 중 5개 이상)</h2><div class="sub">매주 월요일 초기화 · 7개 중 <b>5개 이상</b> 완료 시 <b>히든무기 뽑기권 1개</b> 지급 (레이드 탭에서 사용)</div><div class="ach-list" style="margin-top:8px">'+rowHtml(WEEKLY_Q,q.wm)+'</div><button class="btn '+(wOk&&!q.wc?"p":"")+'" style="width:100%;margin-top:10px;padding:10px" data-act="qclaim" data-qt="weekly" '+(wOk&&!q.wc?"":"disabled")+'>'+(q.wc?"✔ 이번 주 보상 수령 완료":wOk?"🎁 히든무기 뽑기권 1개 받기":"5개 이상 완료 시 수령 가능 ("+qstWeeklyCnt()+" / 5)")+'</button></div>';
+  return '<div class="card"><h2>📅 일일 퀘스트 (8개 중 6개 이상)</h2><div class="sub">매일 초기화 · 8개 중 <b>6개 이상</b> 완료 시 <b>유물 선택(뽑기)권 1개</b> 지급 (레이드 탭에서 사용)</div><div class="ach-list" style="margin-top:8px">'+rowHtml(DAILY_Q,q.dm)+'</div><button class="btn '+(dOk&&!q.dc?"p":"")+'" style="width:100%;margin-top:10px;padding:10px" data-act="qclaim" data-qt="daily" '+(dOk&&!q.dc?"":"disabled")+'>'+(q.dc?"✔ 오늘 보상 수령 완료":dOk?"🎁 유물 선택권 1개 받기":"6개 이상 완료 시 수령 가능 ("+qstDailyCnt()+" / 6)")+'</button></div>'
+    +'<div class="card"><h2>🗓️ 주간 퀘스트 (8개 중 6개 이상)</h2><div class="sub">매주 월요일 초기화 · 8개 중 <b>6개 이상</b> 완료 시 <b>히든무기 뽑기권 1개</b> 지급 (레이드 탭에서 사용)</div><div class="ach-list" style="margin-top:8px">'+rowHtml(WEEKLY_Q,q.wm)+'</div><button class="btn '+(wOk&&!q.wc?"p":"")+'" style="width:100%;margin-top:10px;padding:10px" data-act="qclaim" data-qt="weekly" '+(wOk&&!q.wc?"":"disabled")+'>'+(q.wc?"✔ 이번 주 보상 수령 완료":wOk?"🎁 히든무기 뽑기권 1개 받기":"6개 이상 완료 시 수령 가능 ("+qstWeeklyCnt()+" / 6)")+'</button></div>';
 }
 function dexHtml(){
   const sub=S.dexTab==="ach"?"ach":"dex";
@@ -1725,7 +1737,7 @@ function dngCheckKill(d,c,tag){
     }
     D.left--;
     if(D.left<=0){
-      const dd=ensureDngDaily();dd[D.tp]=(dd[D.tp]||0)+1;
+      const dd=ensureDngDaily();dd[D.tp]=(dd[D.tp]||0)+1;qstAdd("dngWin",1);
       let msg="🎉 ["+st.n+"] 클리어! ",fxRw=0,fxTxt="";
       if(D.tp==="boar"){
         const rw=Math.round(st.rw*rewM());
@@ -1788,7 +1800,7 @@ function boarTap(bid){
     }
     const dl=$("dleft");if(dl)dl.textContent=D.left;
     if(D.left<=0){
-      const dd=ensureDngDaily();dd.boar=(dd.boar||0)+1;
+      const dd=ensureDngDaily();dd.boar=(dd.boar||0)+1;qstAdd("dngWin",1);
       if(D.idx>=(S.dngProg.boar||0)&&D.idx<DNG_BOAR.length-1)S.dngProg.boar=D.idx+1;
       const rw=Math.round(st.rw*rewM());
       const arena=$("boarArena");
@@ -1821,7 +1833,7 @@ function dngSmashBones(){
   }
   D.left--;
   if(D.left<=0){
-    const dd=ensureDngDaily();dd.relic=(dd.relic||0)+1;
+    const dd=ensureDngDaily();dd.relic=(dd.relic||0)+1;qstAdd("dngWin",1);
     if(el)FX.bossDie({rect:el.getBoundingClientRect(),art:dngArt("relic",D.idx,92,D.gk),c:st.c,n:st.n,r:0,rwTxt:"🧩 유물 조각 +"+st.sh+"개 획득"});
     if(D.idx>=(S.dngProg.relic||0)&&D.idx<DNG_RELIC.length-1)S.dngProg.relic=D.idx+1;
     const odds=DNG_REL_ODDS[D.idx],cnts=[0,0,0,0,0];
@@ -2239,7 +2251,7 @@ function enh(id,auto){
   const it=S.items.find(i=>i.id===id);if(!it||it.broken||it.lv>=MAX)return;stAdd("enh",1);qstAdd("enh",1);const c=ecost(it);if(S.coins<c)return;
   S.coins-=c;const ok=Math.random()*100<enhRate(it.lv),name=nameOf(it);
   const vf=r=>FX.enh({id,auto:!!auto,c:GR[it.g].c,ic:wIcon(wn(it)[0],it.t,GR[it.g].c,64),lv:it.lv,res:r,prot:r==="keep"&&p0>0});let p0=0;
-  if(ok){it.lv++;if(it.lv===50)qstAdd("enh50",1);say(name+" +"+it.lv+" 강화 성공!");sfx("up");vf("ok");if(it.lv>=70)dexReg(it)}
+  if(ok){it.lv++;if(it.lv===50)qstAdd("enh50",1);if(it.lv>=MAX){const rk=ensureRank();if(!rk.enh99At){rk.enh99At=Date.now();syncRankBoard();}}say(name+" +"+it.lv+" 강화 성공!");sfx("up");vf("ok");if(it.lv>=70)dexReg(it)}
   else{
     const s=sk(it),r=Math.random()*100,b=brkP(it.lv),d=dropP(it.lv);
     p0=r<b?2:r<b+d?1:0;
@@ -2247,7 +2259,7 @@ function enh(id,auto){
     if(p===0){say("강화 실패… (변화 없음)"+(p0>0?" · 대장장이의 가호로 보호됨!":""));sfx("fail");vf("keep")}
     else if(p===1){it.lv--;say("강화 실패… +"+it.lv+"로 하락");sfx("fail");vf("drop")}
     else if(S.useProt&&(S.prot||0)>0){S.prot--;if(S.prot<=0)S.useProt=false;say("🛡️ 무기 파괴방지권 발동! "+name+" 파괴를 막았어요! (남은 방지권 "+S.prot+"개)");sfx("fail");vf("keep")}
-    else{vf("boom");it.broken=true;if(S.eq===id)S.eq=null;say(name+" 파괴됨… (파편으로 복구 가능)");sfx("boom")}
+    else{vf("boom");it.broken=true;const rk=ensureRank();rk.brokenCnt=(rk.brokenCnt||0)+1;syncRankBoard();if(S.eq===id)S.eq=null;say(name+" 파괴됨… (파편으로 복구 가능)");sfx("boom")}
   }
 }
 const MINE_STAGE='<button class="mine-stage" data-act="mine" aria-label="광석 캐기"><div class="rock" aria-hidden="true"></div><img class="pk" src="data:image/png;base64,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" alt="" aria-hidden="true"></button>';
@@ -2312,7 +2324,8 @@ const DAILY_Q=[
   {k:"potRoll",n:"잠재능력 재설정 5회",req:5},
   {k:"bossTry",n:"보스 도전 10회",      req:10},
   {k:"mini",   n:"미니게임 20회 참여",  req:20},
-  {k:"raidWin",n:"레이드 보스 1회 격파",req:1}
+  {k:"raidWin",n:"레이드 보스 1회 격파",req:1},
+  {k:"dngWin", n:"던전 3회 클리어",     req:3}
 ];
 const WEEKLY_Q=[
   {k:"mine",   n:"수동 채굴 3,000회",     req:3000},
@@ -2321,12 +2334,13 @@ const WEEKLY_Q=[
   {k:"bossTry",n:"보스 도전·격파 50회",   req:50},
   {k:"potRoll",n:"잠재능력 재설정 50회",  req:50},
   {k:"mini",   n:"미니게임 100회 참여",   req:100},
-  {k:"raidWin",n:"레이드 보스 5회 격파",  req:5}
+  {k:"raidWin",n:"레이드 보스 5회 격파",  req:5},
+  {k:"dngWin", n:"던전 15회 클리어",      req:15}
 ];
 function ensureQst(){
   const t=todayKey(),w=weekKey();
-  const defD={mine:0,draw:0,enh:0,potRoll:0,bossTry:0,mini:0,raidWin:0};
-  const defW={mine:0,legGet:0,enh50:0,bossTry:0,potRoll:0,mini:0,raidWin:0};
+  const defD={mine:0,draw:0,enh:0,potRoll:0,bossTry:0,mini:0,raidWin:0,dngWin:0};
+  const defW={mine:0,legGet:0,enh50:0,bossTry:0,potRoll:0,mini:0,raidWin:0,dngWin:0};
   if(!S.qst)S.qst={d:"",w:"",dc:false,wc:false,dm:{...defD},wm:{...defW}};
   if(S.qst.d!==t){S.qst.d=t;S.qst.dc=false;S.qst.dm={...defD}}
   if(S.qst.w!==w){S.qst.w=w;S.qst.wc=false;S.qst.wm={...defW}}
@@ -2341,18 +2355,18 @@ function qstAdd(k,d=1){
 }
 const qstDailyCnt=()=>DAILY_Q.filter(x=>(ensureQst().dm[x.k]||0)>=x.req).length;
 const qstWeeklyCnt=()=>WEEKLY_Q.filter(x=>(ensureQst().wm[x.k]||0)>=x.req).length;
-const qstDailyDone=()=>qstDailyCnt()>=5;
-const qstWeeklyDone=()=>qstWeeklyCnt()>=5;
+const qstDailyDone=()=>qstDailyCnt()>=6;
+const qstWeeklyDone=()=>qstWeeklyCnt()>=6;
 function claimQuest(qt){
   const q=ensureQst(),tks=ensureTickets();
   if(qt==="daily"){
     if(q.dc)return say("오늘 일일 퀘스트 보상을 이미 받았어요.");
-    if(!qstDailyDone())return say("일일 퀘스트 7개 중 5개 이상을 완료해야 받을 수 있어요.");
+    if(!qstDailyDone())return say("일일 퀘스트 8개 중 6개 이상을 완료해야 받을 수 있어요.");
     q.dc=true;tks.rel=(tks.rel||0)+1;stAdd("dailyQ",1);checkAch();
     sfx("win");say("📜 일일 퀘스트 완료! 🎟️ [유물 선택권] 1개를 받았어요!");
   }else if(qt==="weekly"){
     if(q.wc)return say("이번 주 주간 퀘스트 보상을 이미 받았어요.");
-    if(!qstWeeklyDone())return say("주간 퀘스트 7개 중 5개 이상을 완료해야 받을 수 있어요.");
+    if(!qstWeeklyDone())return say("주간 퀘스트 8개 중 6개 이상을 완료해야 받을 수 있어요.");
     q.wc=true;tks.hid=(tks.hid||0)+1;
     sfx("win");say("📜 주간 퀘스트 완료! 🎟️ [히든무기 뽑기권] 1개를 받았어요!");
   }
@@ -2821,7 +2835,7 @@ function useTicket(k,relId){
   }else if(k==="up1"){
     const e=eqItem();if(!e)return say("먼저 대장간에서 무기를 장착하세요.");
     if(e.lv>=MAX)return say("이미 최대 강화(+99) 무기예요.");
-    tks.up1--;e.lv++;if(e.lv>=70)dexReg(e);
+    tks.up1--;e.lv++;if(e.lv>=70)dexReg(e);if(e.lv>=MAX){const rk=ensureRank();if(!rk.enh99At){rk.enh99At=Date.now();syncRankBoard();}}
     sfx("up");FX.enh({id:e.id,auto:false,c:GR[e.g].c,ic:icon(e.t,GR[e.g].c,64),lv:e.lv-1,res:"ok",prot:false});
     say("🎟️ 강화 +1 100%권 사용! "+nameOf(e)+" +"+e.lv+" 달성!");
   }else if(k==="hid"){
@@ -2847,7 +2861,7 @@ function useTicket(k,relId){
     const e=eqItem();if(!e)return say("먼저 대장간에서 무기를 장착하세요.");
     if(e.lv>=MAX)return say("이미 최대 강화(+99) 무기예요.");
     const prev=e.lv,add=1+((Math.random()*5)|0);
-    tks.up1_5--;e.lv=Math.min(MAX,e.lv+add);if(e.lv>=70)dexReg(e);
+    tks.up1_5--;e.lv=Math.min(MAX,e.lv+add);if(e.lv>=70)dexReg(e);if(e.lv>=MAX){const rk=ensureRank();if(!rk.enh99At){rk.enh99At=Date.now();syncRankBoard();}}
     sfx("win");FX.enh({id:e.id,auto:false,c:GR[e.g].c,ic:icon(e.t,GR[e.g].c,64),lv:prev,res:"ok",prot:false});
     say("🎟️ 확정 1~5레벨 강화권 사용! "+nameOf(e)+" +"+(e.lv-prev)+"강 → +"+e.lv+"강 달성!");
   }
@@ -2970,13 +2984,185 @@ function morph(root,html){
   };
   kids(root,t.content);
 }
+
+/* ===== 랭킹 & 허수아비 10초 딜량 측정 시스템 ===== */
+let DM=null;
+function ensureRank(){
+  if(!S.rank)S.rank={bestDmg:0,enh99At:0,brokenCnt:0};
+  if(S.rank.brokenCnt==null)S.rank.brokenCnt=S.items?S.items.filter(i=>i.broken).length:0;
+  if(!S.rank.enh99At&&S.items&&S.items.some(i=>i.lv>=MAX))S.rank.enh99At=Date.now();
+  if(!S.rankTab)S.rankTab="dps";
+  return S.rank;
+}
+function loadLocalRankBoard(){
+  try{const r=localStorage.getItem("forge2_rank_board");if(r){const a=JSON.parse(r);if(Array.isArray(a))return a;}}catch(e){}
+  return [];
+}
+function syncRankBoard(){
+  const rk=ensureRank();
+  const me={
+    id:getRaidClientId(),
+    name:getNick(),
+    bestDmg:Math.round(rk.bestDmg||0),
+    enh99At:rk.enh99At||0,
+    brokenCnt:rk.brokenCnt||0,
+    updatedAt:Date.now()
+  };
+  const arr=loadLocalRankBoard().filter(x=>x&&x.id!==me.id);
+  arr.push(me);
+  try{localStorage.setItem("forge2_rank_board",JSON.stringify(arr.slice(-50)));}catch(e){}
+  if(window._rankPresenceSync)window._rankPresenceSync(me);
+}
+function getRankEntries(){
+  const rk=ensureRank();
+  const myId=getRaidClientId();
+  const map=new Map();
+  loadLocalRankBoard().forEach(x=>{if(x&&x.id)map.set(x.id,{...x,isMe:x.id===myId});});
+  if(Array.isArray(window._rankOnline)){
+    window._rankOnline.forEach(x=>{if(x&&x.id)map.set(x.id,{...x,isMe:x.id===myId});});
+  }
+  map.set(myId,{
+    id:myId,name:getNick(),
+    bestDmg:Math.round(rk.bestDmg||0),
+    enh99At:rk.enh99At||0,
+    brokenCnt:rk.brokenCnt||0,
+    isMe:true
+  });
+  return Array.from(map.values());
+}
+function getRankBoards(){
+  const all=getRankEntries();
+  const dps=all.filter(x=>(x.bestDmg||0)>0).sort((a,b)=>(b.bestDmg||0)-(a.bestDmg||0)||(a.isMe?-1:1));
+  const enh=all.filter(x=>(x.enh99At||0)>0).sort((a,b)=>(a.enh99At||0)-(b.enh99At||0)||(b.bestDmg||0)-(a.bestDmg||0));
+  const brk=all.filter(x=>(x.brokenCnt||0)>0).sort((a,b)=>(b.brokenCnt||0)-(a.brokenCnt||0)||(b.bestDmg||0)-(a.bestDmg||0));
+  return {dps,enh,brk};
+}
+function getMyMedals(){
+  const {dps,enh,brk}=getRankBoards();
+  const medals=[];
+  if(dps[0]&&dps[0].isMe)medals.push({id:"dps1",n:"🥇 허수아비 1등",d:"10초 딜량 1위"});
+  if(dps[1]&&dps[1].isMe)medals.push({id:"dps2",n:"🥈 허수아비 2등",d:"10초 딜량 2위"});
+  if(dps[2]&&dps[2].isMe)medals.push({id:"dps3",n:"🥉 허수아비 3등",d:"10초 딜량 3위"});
+  if(enh[0]&&enh[0].isMe)medals.push({id:"enh99",n:"🔨 강화의 달인",d:"+99강 최선착 달성"});
+  if(brk[0]&&brk[0].isMe)medals.push({id:"brk1",n:"💥 무기 파괴왕",d:"최다 무기 파괴"});
+  return medals;
+}
+function dummyStart(){
+  const e=eqItem();if(!e)return say("장비를 장착해야 허수아비를 때릴 수 있어요.");
+  DM={end:Date.now()+10000,tot:10000,dmg:0,hits:0,n:0};
+  say("🥊 허수아비 10초 딜량 측정 시작! 빠르게 공격 버튼을 연타하세요!");
+  sfx("hit");render();
+}
+function dummyHit(){
+  if(!DM)return;
+  const now=Date.now();
+  if(now>=DM.end){dummyFinish();return;}
+  const e=eqItem();if(!e){DM=null;return render();}
+  const en=evilName(e),sn=sunName(e),s=sk(e),hn=hidName(e);
+  const c=Math.random()<(.12+(totVal("crit")+potVal(e,"crit"))/100+(en==="악신의 천벌검"?.15:0)+(sn==="태양의 성검"?.2:0));
+  let d=pw(e)*(.8+Math.random()*.4)*(c?(2+(totVal("cdmg")+potVal(e,"cdmg"))/100+(en==="악신의 천벌검"?.35:0)+(sn==="태양의 성검"?.45:0)):1);
+  DM.n++;DM.hits++;
+  if(s&&s.id==="storm"&&DM.n%8===0)d*=3;
+  if(en==="악신의 파멸도끼")d*=1.25;
+  if(sn==="태양의 대부")d*=1.35;
+  if((hn==="채찍"&&Math.random()<.15)||(en==="악신의 단죄단검"&&Math.random()<.22)||(sn==="태양의 섬광단검"&&Math.random()<.28))d*=1.6;
+  if((hn==="총"&&DM.n%10===0)||(en==="악신의 심판궁"&&DM.n%7===0)||(sn==="태양의 광휘궁"&&DM.n%5===0))d*=2.5;
+  DM.dmg+=d;
+  const st=$("dmstage");
+  if(st){
+    st.classList.remove("boss-hit");void st.offsetWidth;st.classList.add("boss-hit");
+    const r=st.getBoundingClientRect();
+    FX.txt(r.left+r.width/2+FX.R(-24,24),r.top+r.height/2-18,"-"+fmt(d),{c:c?"#ffd43b":"#fff",sz:c?24:18,du:550,rise:32});
+    FX.burst(r.left+r.width/2,r.top+r.height/2,{n:c?8:4,cs:["#ffa94d","#fff"],sp:85,sz:4,g:35,du:350});
+  }
+  const dd=$("dmdmg"),dh=$("dmhits"),dt=$("dmtbar");
+  if(dd)dd.textContent=fmt(DM.dmg);
+  if(dh)dh.textContent=DM.hits;
+  if(dt)dt.style.width=Math.max(0,Math.min(100,(DM.end-now)/100))+"%";
+  sfx("hit");
+}
+function dummyFinish(){
+  if(!DM)return;
+  const total=Math.round(DM.dmg),hits=DM.hits;
+  DM=null;
+  const rk=ensureRank();
+  const prevBest=rk.bestDmg||0;
+  if(total>prevBest)rk.bestDmg=total;
+  syncRankBoard();
+  const medals=getMyMedals();
+  say("🥊 10초 측정 완료! 총 딜량 "+fmt(total)+" ("+hits+"타)"+(total>prevBest?" 🎉 신기록!":"")+(medals.length?" · 보유 훈장: "+medals.map(m=>m.n).join(" "):""));
+  sfx("win");save();render();
+}
+function rankingHtml(){
+  const rk=ensureRank(),e=eqItem();
+  const {dps,enh,brk}=getRankBoards();
+  const myMedals=getMyMedals();
+  const rtab=S.rankTab||"dps";
+  const allMedals=[
+    ["dps1","🥇 허수아비 1등"],["dps2","🥈 허수아비 2등"],["dps3","🥉 허수아비 3등"],
+    ["enh99","🔨 강화의 달인 (+99강)"],["brk1","💥 무기 파괴왕"]
+  ];
+  let h='<div class="card"><h2>🏅 나의 명예 훈장 ('+myMedals.length+' / 5)</h2>'
+    +'<div class="sub">내 닉네임: <b>'+getNick()+'</b> · 최고 10초 딜량: <b style="color:#ffd43b">'+fmt(rk.bestDmg||0)+'</b> · 누적 무기 파괴: <b style="color:#ff8787">'+fmt(rk.brokenCnt||0)+'회</b></div>'
+    +'<div class="medal-wrap">'+allMedals.map(([id,lbl])=>{
+      const has=myMedals.some(m=>m.id===id);
+      return '<span class="medal-badge '+(has?"":"off")+'">'+lbl+(has?" ✔":"")+'</span>';
+    }).join("")+'</div></div>';
+
+  h+='<div class="card" style="text-align:center"><h2>🥊 연습용 허수아비 (10초 딜량 측정)</h2>';
+  if(DM){
+    const rem=Math.max(0,DM.end-Date.now());
+    h+='<div id="dmstage" class="boss-stage dummy-stage"><div class="boss-anim dummy-art">🪵</div></div>'
+      +'<div class="nm" style="font-size:20px;color:#ffd43b">누적 딜량: <span id="dmdmg">'+fmt(DM.dmg)+'</span></div>'
+      +'<div class="sub">타격 횟수: <b id="dmhits">'+DM.hits+'</b>회 · 남은 시간 <b>'+(rem/1000).toFixed(1)+'초</b></div>'
+      +'<div class="tbar"><i id="dmtbar" style="width:'+Math.max(0,Math.min(100,rem/100))+'%"></i></div>'
+      +'<button class="big" style="margin-top:8px" data-act="dmhit">🥊 허수아비 공격!</button>';
+  }else{
+    h+='<div class="boss-stage dummy-stage"><div class="boss-anim dummy-art">🪵</div></div>'
+      +'<div class="sub">10초 동안 연습용 허수아비를 공격해 총 딜량을 측정하고 1~3등 훈장에 도전하세요!</div>'
+      +'<div class="sub" style="margin-top:4px">장착 무기: '+(e?nameOf(e)+" +"+e.lv+" (공격력 "+fmt(pw(e))+")":"없음")+'</div>'
+      +'<button class="btn p" style="margin-top:10px;padding:12px 24px" data-act="dmstart" '+(e?"":"disabled")+'>🥊 10초 측정 시작</button>';
+  }
+  h+='</div>';
+
+  h+='<div class="card"><h2>🏆 명예의 전당 랭킹</h2>'
+    +'<div class="rank-subtabs">'
+    +'<button type="button" class="'+(rtab==="dps"?"on":"")+'" data-rtab="dps">🥊 10초 딜량</button>'
+    +'<button type="button" class="'+(rtab==="enh"?"on":"")+'" data-rtab="enh">🔨 강화의 달인</button>'
+    +'<button type="button" class="'+(rtab==="brk"?"on":"")+'" data-rtab="brk">💥 무기 파괴왕</button>'
+    +'</div>';
+
+  if(rtab==="dps"){
+    h+='<div class="sub">10초 허수아비 총 딜량 순위 · 1·2·3등에게 🥇🥈🥉 훈장 지급</div>'
+      +(dps.length?dps.slice(0,10).map((x,i)=>{
+        const badge=i===0?"🥇":i===1?"🥈":i===2?"🥉":(i+1)+"위";
+        return '<div class="rank-row '+(x.isMe?"me":"")+'"><span><b class="rank-pos">'+badge+'</b> '+x.name+(x.isMe?' <b style="color:#ffd43b">(나)</b>':"")+'</span><b style="color:#ffd43b">'+fmt(x.bestDmg||0)+'</b></div>';
+      }).join(""):'<div class="sub" style="margin-top:8px">아직 10초 딜량 측정 기록이 없어요! 위에서 측정을 시작해 보세요.</div>');
+  }else if(rtab==="enh"){
+    h+='<div class="sub">+99강 달성자 순위 · 동률 시 <b>먼저 달성한 사람</b> 우선 🔨 훈장 지급</div>'
+      +(enh.length?enh.slice(0,10).map((x,i)=>{
+        const badge=i===0?"🔨 1등":(i+1)+"위";
+        const dt=new Date(x.enh99At).toLocaleDateString("ko-KR");
+        return '<div class="rank-row '+(x.isMe?"me":"")+'"><span><b class="rank-pos">'+badge+'</b> '+x.name+(x.isMe?' <b style="color:#ffd43b">(나)</b>':"")+'</span><span class="sub">+99강 ('+dt+')</span></div>';
+      }).join(""):'<div class="sub" style="margin-top:8px">아직 +99강 달성자가 없어요!</div>');
+  }else{
+    h+='<div class="sub">누적 무기 파괴 횟수 순위 · 1등에게 💥 무기 파괴왕 훈장 지급</div>'
+      +(brk.length?brk.slice(0,10).map((x,i)=>{
+        const badge=i===0?"💥 1등":(i+1)+"위";
+        return '<div class="rank-row '+(x.isMe?"me":"")+'"><span><b class="rank-pos">'+badge+'</b> '+x.name+(x.isMe?' <b style="color:#ffd43b">(나)</b>':"")+'</span><b style="color:#ff8787">'+fmt(x.brokenCnt||0)+'회 파괴</b></div>';
+      }).join(""):'<div class="sub" style="margin-top:8px">아직 파괴된 무기가 없어요!</div>');
+  }
+  h+='</div>';
+  return h;
+}
+
 function render(){
   $("coins").textContent=fmt(cash())+" 골드";
   $("log").textContent=S.last||"광석을 캐서 돈을 모으세요.";
   {const qb=$("openQuests");if(qb){const qr=(qstDailyDone()&&!ensureQst().dc)||(qstWeeklyDone()&&!ensureQst().wc);qb.innerHTML="📜 퀘스트"+(qr?' <b style="color:#ff6b6b">!</b>':"");}}
   document.body.setAttribute("data-zone",S.tab);
   document.querySelectorAll("#topNav button[data-tab]").forEach(btn=>btn.classList.toggle("on",S.tab===btn.dataset.tab));
-  const tabsHtml=[["dungeon","던전"],["boss","보스"],["raid","레이드"],["relic","유물"],["dex","도감"],["mini","미니게임"]].map(t=>'<button data-tab="'+t[0]+'" class="'+(S.tab===t[0]?"on":"")+'">'+t[1]+"</button>").join("");
+  const tabsHtml=[["dungeon","던전"],["boss","보스"],["raid","레이드"],["relic","유물"],["dex","도감"],["ranking","랭킹"],["mini","미니게임"]].map(t=>'<button data-tab="'+t[0]+'" class="'+(S.tab===t[0]?"on":"")+'">'+t[1]+"</button>").join("");
   if($("tabs").dataset.h!==tabsHtml){$("tabs").innerHTML=tabsHtml;$("tabs").dataset.h=tabsHtml}
   const v=$("view"),e=eqItem();
   const zBanner="";
@@ -3061,6 +3247,8 @@ function render(){
     v.innerHTML=zBanner+qstHtml();
   }else if(S.tab==="dex"){
     v.innerHTML=dexHtml();
+  }else if(S.tab==="ranking"){
+    v.innerHTML=rankingHtml();
   }else{
     const pct=getMiniPct();
     const curBet=Math.floor(Math.floor(cash())*pct);
@@ -3117,6 +3305,7 @@ document.addEventListener("click",ev=>{
     return;
   }
   if(b.dataset.dextab){S.dexTab=b.dataset.dextab;save();return render()}
+  if(b.dataset.rtab){S.rankTab=b.dataset.rtab;save();return render()}
   if(b.dataset.boar!==undefined){if(ev.detail===0&&performance.now()-lastDngPtrT>120)boarTap(+b.dataset.boar);return}
   if(b.dataset.dngtab){if(D)return say("던전 진행 중에는 이동할 수 없어요!");ensureDng();S.dngTab=b.dataset.dngtab;save();return render()}
   if(b.dataset.dngsel!==undefined){if(!D){ensureDng();const t=S.dngTab||"boar";S.dngSel[t]=t==="ghost"?Math.max(0,Math.min(2,+b.dataset.dngsel)):+b.dataset.dngsel;save();return render()}}
@@ -3131,6 +3320,8 @@ document.addEventListener("click",ev=>{
   if(a==="mine"){if(performance.now()-lastMinePtrT>150){mineTap();}return;}
   else if(a==="pick"){const c=pcost();if(S.coins>=c){S.coins-=c;S.pick++;say("곡괭이 Lv."+S.pick);beep(600,.15);FX.pick(S.pick)}}
   else if(a==="draw")draw();
+  else if(a==="dmstart")dummyStart();
+  else if(a==="dmhit"){if(performance.now()-lastDngPtrT>120)dummyHit();return;}
   else if(a==="togprot"){if((S.prot||0)<=0){S.useProt=false;return say("보유한 무기 파괴방지권이 없어요. 민속촌에서 획득하세요!");}S.useProt=!S.useProt;say(S.useProt?"🛡️ 무기 파괴방지권 사용을 켰어요.":"무기 파괴방지권 사용을 껐어요.");}
   else if(a==="autodraw")return startAutoDraw("legend");
   else if(a==="autohidden")return startAutoDraw("hidden");
@@ -3406,6 +3597,8 @@ document.addEventListener("pointerdown",ev=>{
   if(da&&!da.disabled){ev.preventDefault();if(!claimActPtr(ev.pointerId))return;lastDngPtrT=performance.now();dngAtkTap();return;}
   const dc=ev.target.closest('[data-act="dcharge"]');
   if(dc&&!dc.disabled){ev.preventDefault();lastDngPtrT=performance.now();dngChargeTap();return;}
+  const dmh=ev.target.closest('[data-act="dmhit"]');
+  if(dmh&&!dmh.disabled){ev.preventDefault();if(!claimActPtr(ev.pointerId))return;lastDngPtrT=performance.now();dummyHit();return;}
   const ba=ev.target.closest('[data-act="atk"]');
   if(ba&&!ba.disabled){ev.preventDefault();if(!claimActPtr(ev.pointerId))return;lastBossPtrT=performance.now();bossAtkTap();return;}
   const b=ev.target.closest("#ratkbtn");
@@ -3444,7 +3637,7 @@ document.addEventListener("keydown",ev=>{
     }
   }
 });
-setInterval(()=>{if(!R||R.state!=="fighting")return;const t=R.end-Date.now();if(t<=0&&R.isHost){raidLose("레이드 시간 초과… 패배");return}const h=$("rhp"),n=$("rn"),tb=$("rtbar");if(tb)tb.style.width=Math.max(0,Math.min(100,t/((R.tot||60000)/100)))+"%";if(h)h.style.width=Math.max(0,R.hp/R.max*100)+"%";if(n)n.textContent=fmt(Math.max(0,R.hp));updatePatUI();
+setInterval(()=>{if(DM){const dr=DM.end-Date.now();if(dr<=0){dummyFinish();}else{const dt=$("dmtbar");if(dt)dt.style.width=Math.max(0,Math.min(100,dr/100))+"%";}}if(!R||R.state!=="fighting")return;const t=R.end-Date.now();if(t<=0&&R.isHost){raidLose("레이드 시간 초과… 패배");return}const h=$("rhp"),n=$("rn"),tb=$("rtbar");if(tb)tb.style.width=Math.max(0,Math.min(100,t/((R.tot||60000)/100)))+"%";if(h)h.style.width=Math.max(0,R.hp/R.max*100)+"%";if(n)n.textContent=fmt(Math.max(0,R.hp));updatePatUI();
   const now=Date.now(),fRem=Math.max(0,(R.feverEnd||0)-now),sRem=Math.max(0,(R.stunEnd||0)-now);
   const fWrap=$("rfwrap"),fBar=$("rfbar"),fTxt=$("rftxt"),stBadge=$("rstun"),rbSt=$("rbstage");
   if(fWrap&&fBar&&fTxt){
@@ -3552,6 +3745,31 @@ render();
       window._raidLobbyEnsure(true);
     } else {
       window._raidLobbyEnsure();
+  window._rankOnline=[];
+  let rankCh=null;
+  window._rankPresenceSync=async(me)=>{
+    if(!rankCh)return;
+    try{await rankCh.track(me);}catch(e){}
+  };
+  try{
+    rankCh=sb.channel("ranking-board",{config:{presence:{key:getRaidClientId()}}});
+    const syncRk=()=>{
+      const st=rankCh.presenceState();
+      const arr=[];
+      Object.values(st).forEach(v=>{if(Array.isArray(v))v.forEach(x=>{if(x&&x.id)arr.push(x);});});
+      window._rankOnline=arr;
+      if(S.tab==="ranking")render();
+    };
+    rankCh.on("presence",{event:"sync"},syncRk);
+    rankCh.on("presence",{event:"join"},syncRk);
+    rankCh.on("presence",{event:"leave"},syncRk);
+    rankCh.subscribe(st=>{
+      if(st==="SUBSCRIBED"){
+        syncRk();
+        syncRankBoard();
+      }
+    });
+  }catch(e){}
     }
     if (!R || !R.isHost || !R.ready) return;
     const isJoined = lobbyJoined || (lobbyCh && lobbyCh.state === "joined");
@@ -3790,7 +4008,7 @@ render();
         +'<li><b>상단 버튼 이동</b>: 제목을 없애고 <b>광산·대장간</b> 버튼을 상단으로 올렸으며, 기존 자리에 <b>던전</b> 탭을 추가했어요.</li>'
         +'<li><b>🐗 황금 멧돼지 소굴</b>: 화면을 돌아다니는 여러 마리의 황금 멧돼지를 직접 터치해 광클 처치 (1~10단계)</li>'
         +'<li><b>👑 황금왕관 해골 무덤 (언데드 부활 저지 추가)</b>: 10단계(최종 신화 20%) 유물 조각 드랍 &amp; <b>일반 3 / 희귀 5 / 영웅 10 / 전설 15 / 신화 20개</b> 합성</li>'
-        +'<li><b>👻 민속촌 (한국 귀신)</b>: 도깨비·달걀귀신·다리없는 귀신·처녀귀신·구미호·저승사자 등장 + <b>🧿 퇴마 부적</b> 충전 시스템</li><li><b>🎨 던전 몬스터 일러스트 업그레이드</b>: 황금 멧돼지·황금왕관 해골·한국 귀신 5종 고화질 일러스트 적용</li><li><b>🧿 귀신 던전 부적 충전 &amp; 퇴마사 업적</b>: 부적 게이지 100% 충전 시 공격 가능(미충전 공격 시 귀신 피흡), 귀신 체력 상향, 귀신 5종 각 5회 처치 시 <b>퇴마사 업적(공격력 +10%)</b> 달성</li><li><b>⚔️ 귀신 스테이지별 약점 무기</b>: 각 귀신 단계마다 통하는 무기(검·도끼·창·활·망치·단검)가 다르며, 다른 무기로 공격 시 피해가 <b>50% 반감</b>됩니다.</li><li><b>📅 민속촌 요일별 보스 &amp; 던전 하루 3회 제한</b>: 월(도깨비)·화(달걀·다리없는 귀신)·수(처녀귀신)·목(구미호)·금(저승사자)·토/일(전체) 등장, 모든 던전 하루 <b>3회 클리어 제한</b>(실패·포기 시 횟수 차감 없음)</li><li><b>🎚️ 민속촌 난이도 &amp; 파괴방지권 보상 개편</b>: 민속촌은 <b>쉬움(4마리 · 500만G · 파괴방지권 1개) / 보통(5마리 · 1,000만G · 파괴방지권 3개) / 어려움(7마리 · 2,500만G · 파괴방지권 5개)</b>으로 개편되었으며, 대장간에서 파괴방지권을 켜고 강화 파괴를 막을 수 있어요.</li>'
+        +'<li><b>👻 민속촌 (한국 귀신)</b>: 도깨비·달걀귀신·다리없는 귀신·처녀귀신·구미호·저승사자 등장 + <b>🧿 퇴마 부적</b> 충전 시스템</li><li><b>🎨 던전 몬스터 일러스트 업그레이드</b>: 황금 멧돼지·황금왕관 해골·한국 귀신 5종 고화질 일러스트 적용</li><li><b>🧿 귀신 던전 부적 충전 &amp; 퇴마사 업적</b>: 부적 게이지 100% 충전 시 공격 가능(미충전 공격 시 귀신 피흡), 귀신 체력 상향, 귀신 5종 각 5회 처치 시 <b>퇴마사 업적(공격력 +10%)</b> 달성</li><li><b>⚔️ 귀신 스테이지별 약점 무기</b>: 각 귀신 단계마다 통하는 무기(검·도끼·창·활·망치·단검)가 다르며, 다른 무기로 공격 시 피해가 <b>50% 반감</b>됩니다.</li><li><b>📅 민속촌 요일별 보스 &amp; 던전 하루 3회 제한</b>: 월(도깨비)·화(달걀·다리없는 귀신)·수(처녀귀신)·목(구미호)·금(저승사자)·토/일(전체) 등장, 모든 던전 하루 <b>3회 클리어 제한</b>(실패·포기 시 횟수 차감 없음)</li><li><b>📜 퀘스트 &amp; 🏆 랭킹·허수아비 추가</b>: 일일(3회)·주간(15회) 퀘스트에 <b>던전 클리어</b>를 추가(8개 중 6개 이상 완료 시 보상)하고, <b>랭킹</b> 탭(10초 허수아비 딜량 1~3등 · +99강 선착순 강화의 달인 · 최다 무기 파괴왕 훈장)을 신설했어요.</li><li><b>🎚️ 민속촌 난이도 &amp; 파괴방지권 보상 개편</b>: 민속촌은 <b>쉬움(4마리 · 500만G · 파괴방지권 1개) / 보통(5마리 · 1,000만G · 파괴방지권 3개) / 어려움(7마리 · 2,500만G · 파괴방지권 5개)</b>으로 개편되었으며, 대장간에서 파괴방지권을 켜고 강화 파괴를 막을 수 있어요.</li>'
         +'</ul></div>'
         +'<div class="upd-sec"><h3>📋 최신 패치 노트 (2페이지)</h3><ul class="upd-list">'
         +'<li><b>레이드 피버 &amp; 회피 기절</b>: 40타 시 5초간 피버 타임(피해 1.5배), 패턴 회피 성공 시 보스 3초 기절(파티 피해 1.5배) 및 이중 참격 이펙트</li>'
