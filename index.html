@@ -1852,7 +1852,7 @@ function dngSmashBones(){
   save();render();
 }
 function dngAtk(){
-  if(!D)return;
+  if(!D||D.tp==="boar")return;
   if(D.revive)return say("💀 뼈 부수기 버튼을 먼저 터치해 부활을 막으세요!");
   const e=eqItem();if(!e){D=null;return}
   const now=Date.now();
@@ -3627,7 +3627,7 @@ document.addEventListener("keydown",ev=>{
     if(!ev.repeat){mine();save();render();}
     return;
   }
-  if(S.tab==="dungeon"&&D&&(ev.key==="ArrowLeft"||ev.key==="ArrowRight")){
+  if(S.tab==="dungeon"&&D&&D.tp!=="boar"&&(ev.key==="ArrowLeft"||ev.key==="ArrowRight")){
     ev.preventDefault();
     if(!ev.repeat)dngAtkTap();
     return;
