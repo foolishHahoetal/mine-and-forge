@@ -3120,7 +3120,7 @@ function rankingHtml(){
       +'<button class="big" style="margin-top:8px" data-act="dmhit">🥊 허수아비 공격!</button>';
   }else{
     h+='<div class="boss-stage dummy-stage"><div class="boss-anim"><img src="'+DUMMY_IMG+'" alt="연습용 허수아비" width="92" height="92" style="width:92px;height:92px;border-radius:14px;object-fit:cover;display:block;margin:0 auto;box-shadow:0 6px 18px rgba(0,0,0,.45)"></div></div>'
-      +'<div class="sub">10초 동안 연습용 허수아비를 공격해 총 딜량을 측정하고 1~3등 훈장에 도전하세요! (2손가락 동시 터치 가능)</div>'
+      +'<div class="sub">10초 동안 연습용 허수아비를 공격해 총 딜량을 측정하고 1~3등 훈장에 도전하세요! (PC: ← / → 키 · 모바일: 2손가락 동시 터치 가능)</div>'
       +'<div class="sub" style="margin-top:4px">장착 무기: '+(e?nameOf(e)+" +"+e.lv+" (공격력 "+fmt(pw(e))+")":"없음")+'</div>'
       +'<button class="btn p" style="margin-top:10px;padding:12px 24px" data-act="dmstart" '+(e?"":"disabled")+'>🥊 10초 측정 시작</button>';
   }
@@ -3621,6 +3621,11 @@ document.addEventListener("keydown",ev=>{
   if(S.tab==="dungeon"&&D&&(ev.key==="ArrowLeft"||ev.key==="ArrowRight")){
     ev.preventDefault();
     if(!ev.repeat)dngAtkTap();
+    return;
+  }
+  if(S.tab==="ranking"&&(ev.key==="ArrowLeft"||ev.key==="ArrowRight")){
+    ev.preventDefault();
+    if(!ev.repeat){DM?dummyHit():dummyStart();}
     return;
   }
   if(S.tab==="boss"&&F&&(ev.key==="ArrowLeft"||ev.key==="ArrowRight")){
