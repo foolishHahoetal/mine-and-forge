@@ -1098,11 +1098,11 @@ try{const r=localStorage.getItem("forge2");if(r){const p=JSON.parse(r);if(p&&p.i
 let cloudDirty=false;
 const $=id=>document.getElementById(id),save=(passive)=>{try{S.lastSeen=Date.now();localStorage.setItem("forge2",JSON.stringify(S));if(!passive){localStorage.setItem("forge2_ts",String(Date.now()));cloudDirty=true}}catch(e){}};
 const fmt=n=>Math.round(n).toLocaleString("ko-KR");
-const pw=it=>Math.round(GR[it.g].p*(1+it.lv*.046)*atkM()*(1+potVal(it,"atk")/100)*(1+(it.fus||0)*0.1));
+const pw=(it,noMedal)=>Math.round(GR[it.g].p*(1+it.lv*.046)*atkM(noMedal)*(1+potVal(it,"atk")/100)*(1+(it.fus||0)*0.1));
 
 const SHARD_GAIN=[1,2,5,15,40,80,1];
 const sellShards=it=>SHARD_GAIN[it.g]||1;
-const repairCost=it=>{const base=Math.max(50,Math.round((((it.g===5||it.g===7?4:it.g)+1)*10+it.lv*0.8)*10));return (it.g===5||it.g===7)?base*2:base;};
+const repairCost=it=>{const base=Math.max(50,Math.round((((it.g===5||it.g===7?4:it.g)+1)*10+it.lv*0.8)*10));const raw=(it.g===5||it.g===7)?base*2:base;return Math.max(1,Math.round(raw*medalRepairDisc()));};
 const fuseMat=it=>{
   if(!it||(it.g!==4&&it.g!==5&&it.g!==7))return null;
   const cands=S.items.filter(x=>x.id!==it.id&&x.g===it.g&&x.nm===it.nm&&!x.broken&&!x.fav&&x.id!==S.eq);
@@ -1399,7 +1399,7 @@ function relicHtml(){
     }).join("")+'</div>';
 }
 
-const atkM=()=>1+(dx("atk")+totVal("atk"))/100+hidCnt()*0.1+evilCnt()*0.15+sunCnt()*0.2;
+const atkM=(noMedal)=>1+(dx("atk")+totVal("atk")+(noMedal?0:medalAtkBonus()))/100+hidCnt()*0.1+evilCnt()*0.15+sunCnt()*0.2;
 const oreM=()=>1+(dx("ore")+totVal("ore"))/100;
 const bhpM=()=>Math.max(.1,1+(dx("bhp")+totVal("bhp"))/100);
 const rewM=()=>1+(dx("rew")+totVal("rew")+potVal(eqItem(),"rew"))/100;
@@ -1506,7 +1506,7 @@ function sfx(k,i){if(typeof vib==="function"){if(k==="up"||k==="win"||k==="boom"
 function start(){const e=eqItem();if(!e)return say("장비를 장착해야 도전할 수 있어요.");const i=Math.min(S.bs,BOSS.length-1);if(i>=7&&bossLeft(i)<=0)return say("8·9단계 보스는 오늘 이미 클리어했어요. 내일 다시 도전하세요!");const m=bossHp(i);const tot=(hidName(e)==="가위"?35000:30000)+Math.round(totVal("btime")*1000);qstAdd("bossTry",1);F={i,hp:m,max:m,tot,end:Date.now()+tot};say(BOSS[i].n+" 등장!");sfx("hit");FX.bossIn(i)}
 function atk(){
   if(!F)return;const e=eqItem();if(!e){F=null;return}
-  const en=evilName(e),sn=sunName(e),c=Math.random()<(.12+(totVal("crit")+potVal(e,"crit"))/100+(en==="악신의 천벌검"?.15:0)+(sn==="태양의 성검"?.2:0)),s=sk(e);let d=pw(e)*(.8+Math.random()*.4)*(c?(2+(totVal("cdmg")+potVal(e,"cdmg"))/100+(en==="악신의 천벌검"?.35:0)+(sn==="태양의 성검"?.45:0)):1)*(1+(totVal("bdmg")+potVal(e,"bdmg"))/100);F.n=(F.n||0)+1;let tag="";
+  const en=evilName(e),sn=sunName(e),c=Math.random()<(.12+(totVal("crit")+potVal(e,"crit"))/100+(en==="악신의 천벌검"?.15:0)+(sn==="태양의 성검"?.2:0)),s=sk(e);let d=pw(e,true)*(.8+Math.random()*.4)*(c?(2+(totVal("cdmg")+potVal(e,"cdmg"))/100+(en==="악신의 천벌검"?.35:0)+(sn==="태양의 성검"?.45:0)):1)*(1+(totVal("bdmg")+potVal(e,"bdmg"))/100);F.n=(F.n||0)+1;let tag="";
   if(s&&s.id==="storm"&&F.n%8===0){d*=3;tag=" 폭풍 연타!"}
   if(s&&s.id==="exec"&&F.hp<=F.max*.2){d*=1.5;tag=" 처형!"}
   const hn=hidName(e);
@@ -3048,6 +3048,15 @@ function getMyMedals(){
   if(brk[0]&&brk[0].isMe)medals.push({id:"brk1",n:"💥 무기 파괴왕",d:"최다 무기 파괴"});
   return medals;
 }
+function hasMedal(id){return getMyMedals().some(m=>m.id===id);}
+function medalAtkBonus(){
+  const ms=getMyMedals();
+  if(ms.some(m=>m.id==="dps1"))return 15;
+  if(ms.some(m=>m.id==="dps2"))return 10;
+  if(ms.some(m=>m.id==="dps3"))return 5;
+  return 0;
+}
+function medalRepairDisc(){return hasMedal("brk1")?0.9:1;}
 function dummyStart(){
   const e=eqItem();if(!e)return say("장비를 장착해야 허수아비를 때릴 수 있어요.");
   DM={end:Date.now()+10000,tot:10000,dmg:0,hits:0,n:0};
@@ -3100,12 +3109,12 @@ function rankingHtml(){
   const myMedals=getMyMedals();
   const rtab=S.rankTab||"dps";
   const allMedals=[
-    ["dps1","🥇 허수아비 1등"],["dps2","🥈 허수아비 2등"],["dps3","🥉 허수아비 3등"],
-    ["enh99","🔨 강화의 달인 (+99강)"],["brk1","💥 무기 파괴왕"]
+    ["dps1","🥇 허수아비 1등 (공격력 +15%)"],["dps2","🥈 허수아비 2등 (공격력 +10%)"],["dps3","🥉 허수아비 3등 (공격력 +5%)"],
+    ["enh99","🔨 강화의 달인 (+99강)"],["brk1","💥 무기 파괴왕 (복구 파편 -10%)"]
   ];
   let h='<div class="card"><h2>🏅 나의 명예 훈장 ('+myMedals.length+' / 5)</h2>'
     +'<div class="sub">내 닉네임: <b>'+getNick()+'</b> · 최고 10초 딜량: <b style="color:#ffd43b">'+fmt(rk.bestDmg||0)+'</b> · 누적 무기 파괴: <b style="color:#ff8787">'+fmt(rk.brokenCnt||0)+'회</b></div>'
-    +'<div class="medal-wrap">'+allMedals.map(([id,lbl])=>{
+    +'<div class="sub" style="margin-top:2px;color:#aeb4c6">※ 허수아비 1~3등 공격력 보너스는 허수아비 측정 시에는 적용되지 않아요.</div><div class="medal-wrap">'+allMedals.map(([id,lbl])=>{
       const has=myMedals.some(m=>m.id===id);
       return '<span class="medal-badge '+(has?"":"off")+'">'+lbl+(has?" ✔":"")+'</span>';
     }).join("")+'</div></div>';
@@ -3121,7 +3130,7 @@ function rankingHtml(){
   }else{
     h+='<div class="boss-stage dummy-stage"><div class="boss-anim"><img src="'+DUMMY_IMG+'" alt="연습용 허수아비" width="92" height="92" style="width:92px;height:92px;border-radius:14px;object-fit:cover;display:block;margin:0 auto;box-shadow:0 6px 18px rgba(0,0,0,.45)"></div></div>'
       +'<div class="sub">10초 동안 연습용 허수아비를 공격해 총 딜량을 측정하고 1~3등 훈장에 도전하세요! (PC: ← / → 키 · 모바일: 2손가락 동시 터치 가능)</div>'
-      +'<div class="sub" style="margin-top:4px">장착 무기: '+(e?nameOf(e)+" +"+e.lv+" (공격력 "+fmt(pw(e))+")":"없음")+'</div>'
+      +'<div class="sub" style="margin-top:4px">장착 무기: '+(e?nameOf(e)+" +"+e.lv+" (허수아비 공격력 "+fmt(pw(e,true))+")":"없음")+'</div>'
       +'<button class="btn p" style="margin-top:10px;padding:12px 24px" data-act="dmstart" '+(e?"":"disabled")+'>🥊 10초 측정 시작</button>';
   }
   h+='</div>';
