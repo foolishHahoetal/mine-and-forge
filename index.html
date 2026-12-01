@@ -2999,10 +2999,13 @@ function loadLocalRankBoard(){
   try{const r=localStorage.getItem("forge2_rank_board");if(r){const a=JSON.parse(r);if(Array.isArray(a))return a;}}catch(e){}
   return [];
 }
+function getRankUserId(){
+  return window._cloudUserId||getRaidClientId();
+}
 function syncRankBoard(){
   const rk=ensureRank();
   const me={
-    id:getRaidClientId(),
+    id:getRankUserId(),
     name:getNick(),
     bestDmg:Math.round(rk.bestDmg||0),
     enh99At:rk.enh99At||0,
@@ -3013,12 +3016,16 @@ function syncRankBoard(){
   arr.push(me);
   try{localStorage.setItem("forge2_rank_board",JSON.stringify(arr.slice(-50)));}catch(e){}
   if(window._rankPresenceSync)window._rankPresenceSync(me);
+  if(window._rankDbSync)window._rankDbSync(me);
 }
 function getRankEntries(){
   const rk=ensureRank();
-  const myId=getRaidClientId();
+  const myId=getRankUserId();
   const map=new Map();
   loadLocalRankBoard().forEach(x=>{if(x&&x.id)map.set(x.id,{...x,isMe:x.id===myId});});
+  if(Array.isArray(window._rankDbRows)){
+    window._rankDbRows.forEach(x=>{if(x&&x.id)map.set(x.id,{...x,isMe:x.id===myId});});
+  }
   if(Array.isArray(window._rankOnline)){
     window._rankOnline.forEach(x=>{if(x&&x.id)map.set(x.id,{...x,isMe:x.id===myId});});
   }
@@ -3135,7 +3142,7 @@ function rankingHtml(){
   }
   h+='</div>';
 
-  h+='<div class="card"><h2>🏆 명예의 전당 랭킹</h2>'
+  h+='<div class="card"><div class="it" style="margin-bottom:6px"><h2 style="margin:0">🏆 명예의 전당 랭킹</h2><button type="button" class="btn" data-act="rkref" style="padding:4px 10px;font-size:12px">🔄 새로고침</button></div><div class="sub" style="margin-bottom:6px">상태: <b>'+(window._rankDbStatus||"로컬 모드")+'</b></div>'
     +'<div class="rank-subtabs">'
     +'<button type="button" class="'+(rtab==="dps"?"on":"")+'" data-rtab="dps">🥊 10초 딜량</button>'
     +'<button type="button" class="'+(rtab==="enh"?"on":"")+'" data-rtab="enh">🔨 강화의 달인</button>'
@@ -3258,6 +3265,7 @@ function render(){
   }else if(S.tab==="dex"){
     v.innerHTML=dexHtml();
   }else if(S.tab==="ranking"){
+    if(window._rankDbFetch)window._rankDbFetch();
     v.innerHTML=rankingHtml();
   }else{
     const pct=getMiniPct();
@@ -3331,6 +3339,7 @@ document.addEventListener("click",ev=>{
   else if(a==="pick"){const c=pcost();if(S.coins>=c){S.coins-=c;S.pick++;say("곡괭이 Lv."+S.pick);beep(600,.15);FX.pick(S.pick)}}
   else if(a==="draw")draw();
   else if(a==="dmstart")dummyStart();
+  else if(a==="rkref"){syncRankBoard();if(window._rankDbFetch)window._rankDbFetch(true);say("🔄 랭킹을 새로고침했어요.");}
   else if(a==="dmhit"){if(performance.now()-lastDngPtrT>120)dummyHit();return;}
   else if(a==="togprot"){if((S.prot||0)<=0){S.useProt=false;return say("보유한 무기 파괴방지권이 없어요. 민속촌에서 획득하세요!");}S.useProt=!S.useProt;say(S.useProt?"🛡️ 무기 파괴방지권 사용을 켰어요.":"무기 파괴방지권 사용을 껐어요.");}
   else if(a==="autodraw")return startAutoDraw("legend");
@@ -3768,13 +3777,52 @@ render();
     } else {
       window._raidLobbyEnsure();
   window._rankOnline=[];
+  window._rankDbRows=[];
+  let lastRankFetch=0;
+  window._rankDbStatus="연결 중…";
+  window._rankDbFetch=async(force)=>{
+    const now=Date.now();
+    if(!force&&now-lastRankFetch<3000)return;
+    lastRankFetch=now;
+    try{
+      const {data,error}=await sb.from("rankings").select("id,name,best_dmg,enh99_at,broken_cnt").limit(200);
+      if(error){window._rankDbStatus="오류: "+(error.message||"테이블 확인 필요");if(S.tab==="ranking")render();return;}
+      if(Array.isArray(data)){
+        window._rankDbRows=data.map(r=>({
+          id:r.id,
+          name:r.name||"모험가",
+          bestDmg:Number(r.best_dmg||0),
+          enh99At:Number(r.enh99_at||0),
+          brokenCnt:Number(r.broken_cnt||0)
+        }));
+        window._rankDbStatus="DB 연동됨 ("+data.length+"명)";
+        if(S.tab==="ranking")render();
+      }
+    }catch(e){window._rankDbStatus="연결 오류";}
+  };
+  window._rankDbSync=async(me)=>{
+    if(!me||!me.id)return;
+    if(!(me.bestDmg>0||me.enh99At>0||me.brokenCnt>0))return;
+    try{
+      const {error}=await sb.from("rankings").upsert({
+        id:me.id,
+        name:me.name||"모험가",
+        best_dmg:Math.round(me.bestDmg||0),
+        enh99_at:Math.round(me.enh99At||0),
+        broken_cnt:Math.round(me.brokenCnt||0),
+        updated_at:new Date().toISOString()
+      },{onConflict:"id"});
+      if(error){window._rankDbStatus="저장 오류: "+(error.message||"권한 확인");}
+      else{window._rankDbFetch(true);}
+    }catch(e){}
+  };
   let rankCh=null;
   window._rankPresenceSync=async(me)=>{
     if(!rankCh)return;
     try{await rankCh.track(me);}catch(e){}
   };
   try{
-    rankCh=sb.channel("ranking-board",{config:{presence:{key:getRaidClientId()}}});
+    rankCh=sb.channel("ranking-board",{config:{presence:{key:getRankUserId()}}});
     const syncRk=()=>{
       const st=rankCh.presenceState();
       const arr=[];
@@ -3792,6 +3840,7 @@ render();
       }
     });
   }catch(e){}
+  window._rankDbFetch(true);
     }
     if (!R || !R.isHost || !R.ready) return;
     const isJoined = lobbyJoined || (lobbyCh && lobbyCh.state === "joined");
@@ -3971,6 +4020,7 @@ render();
       localStorage.setItem("forge2_cloud_uid", cloudUser.id);
       cloudDirty = !!window._pendingOffline;
       setMsg("클라우드 불러오기 완료 (" + new Date(remoteTs || Date.now()).toLocaleTimeString() + ")");
+      if(typeof syncRankBoard==="function")syncRankBoard();
     } catch (e) {
       setMsg("클라우드 불러오기 실패: " + (e && e.message ? e.message : "권한/네트워크 오류"));
     } finally {
