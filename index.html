@@ -3449,8 +3449,15 @@ function showPendingOffline(){
   m.classList.add("open");m.style.display="flex";
 }
 $("closeOffline")?.addEventListener("click",()=>{const m=$("offlineModal");if(m){m.classList.remove("open");m.style.display="none";}});
+window._applyOfflineMine=applyOfflineMine;
+window._showPendingOffline=showPendingOffline;
+document.addEventListener("visibilitychange",()=>{
+  if(document.visibilityState==="visible"&&!document.body.classList.contains("start-screen")){
+    if(applyOfflineMine()>0){save();render();showPendingOffline();}
+  }
+});
 
-dexSync();checkAch(true);applyOfflineMine();
+dexSync();checkAch(true);if(applyOfflineMine()>0)save();
 $("openQuests")?.addEventListener("click",()=>{S.tab="qst";save();render();});
 if(S.mute!==undefined){mute=!!S.mute;$("mu").textContent=mute?"소리 끔":"소리 켬"}
 $("mu").onclick=()=>{mute=!mute;S.mute=mute;$("mu").textContent=mute?"소리 끔":"소리 켬";save()};
@@ -3945,10 +3952,24 @@ render();
       }
       const clean = Object.assign({}, remote);
       delete clean._savedAt;
+      const remoteLastSeen = Number(clean.lastSeen || remoteTs || 0);
+      window._pendingOffline = null;
       applySave(clean);
+      if (remoteLastSeen > 0) {
+        S.lastSeen = remoteLastSeen;
+        if (typeof window._applyOfflineMine === "function" && window._applyOfflineMine() > 0) {
+          save();
+          render();
+          if (!document.body.classList.contains("start-screen") && typeof window._showPendingOffline === "function") {
+            window._showPendingOffline();
+          }
+        } else {
+          save(true);
+        }
+      }
       localStorage.setItem("forge2_ts", String(remoteTs || Date.now()));
       localStorage.setItem("forge2_cloud_uid", cloudUser.id);
-      cloudDirty = false;
+      cloudDirty = !!window._pendingOffline;
       setMsg("클라우드 불러오기 완료 (" + new Date(remoteTs || Date.now()).toLocaleTimeString() + ")");
     } catch (e) {
       setMsg("클라우드 불러오기 실패: " + (e && e.message ? e.message : "권한/네트워크 오류"));
