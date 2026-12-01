@@ -4029,9 +4029,11 @@ render();
       const remoteTs = Number(remote._savedAt || Date.parse(rows[0].created_at) || 0);
       const localTs = Number(localStorage.getItem("forge2_ts") || 0);
       const localUid = localStorage.getItem("forge2_cloud_uid") || "";
-      if (autoMode && localUid === cloudUser.id && localTs > remoteTs && (S.coins > 120 || (S.items && S.items.length > 1))) {
-        cloudBusy = false;
-        await cloudSave(true);
+      if (autoMode && localUid === cloudUser.id && localTs >= remoteTs) {
+        if (localTs > remoteTs && (S.coins > 120 || (S.items && S.items.length > 1))) {
+          cloudBusy = false;
+          await cloudSave(true);
+        }
         return;
       }
       const clean = Object.assign({}, remote);
