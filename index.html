@@ -1098,16 +1098,18 @@ try{const r=localStorage.getItem("forge2");if(r){const p=JSON.parse(r);if(p&&p.i
 let cloudDirty=false;
 const $=id=>document.getElementById(id),save=(passive)=>{try{S.lastSeen=Date.now();localStorage.setItem("forge2",JSON.stringify(S));if(!passive){localStorage.setItem("forge2_ts",String(Date.now()));cloudDirty=true}}catch(e){}};
 const fmt=n=>Math.round(n).toLocaleString("ko-KR");
-const pw=(it,noMedal)=>Math.round(GR[it.g].p*(1+it.lv*.046)*atkM(noMedal)*(1+potVal(it,"atk")/100)*(1+(it.fus||0)*0.1));
+const pw=(it,noMedal)=>Math.round(GR[it.g].p*(1+it.lv*.046)*atkM(noMedal)*(1+potVal(it,"atk")/100)*(1+Math.min(FUSE_MAX,it.fus||0)*0.1));
 
 const SHARD_GAIN=[1,2,5,15,40,80,1];
 const sellShards=it=>SHARD_GAIN[it.g]||1;
 const repairCost=it=>{const base=Math.max(50,Math.round((((it.g===5||it.g===7?4:it.g)+1)*10+it.lv*0.8)*10));const raw=(it.g===5||it.g===7)?base*2:base;return Math.max(1,Math.round(raw*medalRepairDisc()));};
-const fuseMat=it=>{
-  if(!it||(it.g!==4&&it.g!==5&&it.g!==7))return null;
+const FUSE_MAX=5;
+const fuseReq=it=>Math.pow(2,it.fus||0);
+const fuseMats=it=>{
+  if(!it||(it.g!==4&&it.g!==5&&it.g!==7))return [];
   const cands=S.items.filter(x=>x.id!==it.id&&x.g===it.g&&x.nm===it.nm&&!x.broken&&!x.fav&&x.id!==S.eq);
   cands.sort((a,b)=>a.lv-b.lv);
-  return cands[0]||null;
+  return cands;
 };
 function repairWeapon(id){
   const it=S.items.find(i=>i.id===id);if(!it||!it.broken)return;
@@ -1118,11 +1120,13 @@ function repairWeapon(id){
 }
 function fuseWeapon(id){
   const it=S.items.find(i=>i.id===id);if(!it||it.broken||(it.g!==4&&it.g!==5&&it.g!==7))return;
-  const mat=fuseMat(it);
-  if(!mat)return say("합성할 수 있는 동일한 무기(미장착·즐겨찾기 해제)가 없어요.");
-  S.items=S.items.filter(x=>x.id!==mat.id);
+  if((it.fus||0)>=FUSE_MAX)return say("🔥 최대 합성("+FUSE_MAX+"회)을 이미 달성했어요!");
+  const req=fuseReq(it),cands=fuseMats(it);
+  if(cands.length<req)return say("합성에 필요한 동일한 무기(미장착·★해제·미파괴)가 부족해요. ("+cands.length+" / "+req+"개)");
+  const used=new Set(cands.slice(0,req).map(x=>x.id));
+  S.items=S.items.filter(x=>!used.has(x.id));
   it.fus=(it.fus||0)+1;
-  sfx("win");say("🔥 ["+nameOf(it)+"] 합성 성공! (무기 공격력 +"+(it.fus*10)+"%)");
+  sfx("win");say("🔥 ["+nameOf(it)+"] "+req+"개 합성 성공! (무기 공격력 +"+(it.fus*10)+"%)");
 }
 
 
@@ -1412,7 +1416,7 @@ function dexReg(it,quiet){
   if(!quiet){say("📖 도감 등록! "+nameOf(it)+" — "+efTxt(it.g,it.nm)+(it.g>=4?" 영구 적용":" 영구 적용"));sfx("win");FX.dex(nameOf(it))}
   return true;
 }
-function dexSync(){if(!S.dex||S.dexV!==70){S.dex={};S.dexV=70}S.items.forEach(it=>{wn(it);dexReg(it,true)})}
+function dexSync(){if(!S.dex||S.dexV!==70){S.dex={};S.dexV=70}S.items.forEach(it=>{if((it.fus||0)>FUSE_MAX)it.fus=FUSE_MAX;wn(it);dexReg(it,true)})}
 function qstHtml(){
   const q=ensureQst(),dOk=qstDailyDone(),wOk=qstWeeklyDone();
   const rowHtml=(list,map)=>list.map(x=>{const cur=Math.min(x.req,map[x.k]||0),done=cur>=x.req;return '<div class="ach-item '+(done?"on":"off")+'"><div><div class="ach-title">'+(done?"✔ ":"🔒 ")+x.n+'</div><div class="ach-prog">'+fmt(cur)+' / '+fmt(x.req)+'</div></div><div class="ach-rw">'+(done?"완료":"진행 중")+'</div></div>'}).join("");
@@ -2111,7 +2115,7 @@ function miniLaneHtml(side){
     +'<div class="'+stCls+'">'+(isWin&&MG.win===side?"👑 승리! +"+st.lv:(isWin&&MG.win==="tie"?"🤝 무승부! +"+st.lv:st.msg))+'</div>'
     +'</div>';
 }
-const pwAt=(it,l)=>Math.round(GR[it.g].p*(1+l*.043)*atkM()*(1+potVal(it,"atk")/100)*(1+(it.fus||0)*0.1));
+const pwAt=(it,l)=>Math.round(GR[it.g].p*(1+l*.043)*atkM()*(1+potVal(it,"atk")/100)*(1+Math.min(FUSE_MAX,it.fus||0)*0.1));
 
 const SKL=[{id:"storm",n:"폭풍 연타",d:"보스전에서 8번째 공격마다 피해 3배"},{id:"exec",n:"처형자",d:"보스 체력 20% 이하일 때 피해 +50%"},{id:"earth",n:"대지의 축복",d:"장착 시 광석 채굴 수익 +50%"},{id:"smith",n:"대장장이의 가호",d:"강화 실패 시 30% 확률로 페널티 무효"}];
 const sk=it=>{if(!it||it.g!==3)return null;if(it.k==null)it.k=(Math.random()*SKL.length)|0;return SKL[it.k]};
@@ -3224,7 +3228,7 @@ function render(){
       +(sk(it)?'<div class="sub" style="color:'+g.c+'">패시브 · '+sk(it).n+' — '+sk(it).d+'</div>':"")
       +(it.g>=4?'<div class="sub" style="color:'+g.c+'">고유 효과 · '+HU[wn(it)[0]].n+' — '+HU[wn(it)[0]].d+'</div>':"")
       +'<div class="sub">📖 70강 도감 효과 · '+efTxt(it.g,it.nm)+(S.dex[it.g+"-"+it.nm]?" (등록됨)":"")+'</div>'
-      +(it.broken?'<div class="row" style="margin-top:8px"><button class="btn p" style="flex:1" data-act="repair" data-id="'+it.id+'" '+((S.shards||0)<repairCost(it)?"disabled":"")+'>🛠️ 무기 복구 (파편 '+fmt(repairCost(it))+'개)</button></div>':"")+((it.g===4||it.g===5||it.g===7)&&!it.broken?(()=>{const mat=fuseMat(it);return '<div class="pot-box" style="border-color:rgba(255,146,43,.35)"><div class="pot-hd"><b>🔥 동일 무기 합성</b><span class="sub">현재 +'+(it.fus||0)+'회 (공격력 +'+((it.fus||0)*10)+'%)</span></div>'+(mat?'<button class="btn p" style="width:100%" data-act="fuse" data-id="'+it.id+'">🔥 같은 무기 합성 (+10% 공격력)</button>':'<div class="sub">동일한 무기(미장착·★해제·미파괴)가 있으면 합성할 수 있어요.</div>')+'</div>'})():"")+potHtml(it)
+      +(it.broken?'<div class="row" style="margin-top:8px"><button class="btn p" style="flex:1" data-act="repair" data-id="'+it.id+'" '+((S.shards||0)<repairCost(it)?"disabled":"")+'>🛠️ 무기 복구 (파편 '+fmt(repairCost(it))+'개)</button></div>':"")+((it.g===4||it.g===5||it.g===7)&&!it.broken?(()=>{const f=it.fus||0,isMax=f>=FUSE_MAX,req=fuseReq(it),have=fuseMats(it).length,ok=!isMax&&have>=req;return '<div class="pot-box" style="border-color:rgba(255,146,43,.35)"><div class="pot-hd"><b>🔥 동일 무기 합성</b><span class="sub">현재 +'+f+'/'+FUSE_MAX+'회 (공격력 +'+(f*10)+'%)'+(isMax?"":" · 필요 <b>"+have+" / "+req+"개</b>")+'</span></div>'+(isMax?'<div class="sub" style="color:#ffd43b">✨ 최대 합성 달성! (공격력 +50%)</div>':ok?'<button class="btn p" style="width:100%" data-act="fuse" data-id="'+it.id+'">🔥 같은 무기 '+req+'개 합성 (+10% 공격력)</button>':'<div class="sub">동일한 무기(미장착·★해제·미파괴) <b>'+req+'개</b>가 모이면 합성할 수 있어요. (현재 '+have+'/'+req+'개)</div>')+'</div>'})():"")+potHtml(it)
       +"</div>"}).join(""):'<div class="card station sub" data-key="st-empty">'+(list.length?"👇 아래 목록에서 강화할 무기를 하나 클릭하세요.":"장비가 없어요. 뽑기로 첫 장비를 얻어 보세요.")+'</div>')
     +(list.length?'<div class="card" data-key="forge-list"><h2>내 무기 ('+list.length+'개)</h2><div class="wgrid">'+list.map(it=>{
       wn(it);const g=GR[it.g],on=cur&&cur.id===it.id;
