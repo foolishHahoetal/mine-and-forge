@@ -3809,6 +3809,49 @@ render();
       window._raidLobbyEnsure(true);
     } else {
       window._raidLobbyEnsure();
+    }
+    if (!R || !R.isHost || !R.ready) return;
+    const isJoined = lobbyJoined || (lobbyCh && lobbyCh.state === "joined");
+    if (!lobbyCh || !isJoined) {
+      if (!lobbyRetryT) {
+        lobbyRetryT = setTimeout(() => {
+          lobbyRetryT = null;
+          if (R && R.isHost && R.ready) window._raidLobbySync();
+        }, 1200);
+      }
+      return;
+    }
+    const rb = getRaidBoss();
+    try {
+      await lobbyCh.track({
+        code: R.code,
+        hostName: getNick(),
+        rbIdx: R.rbIdx,
+        bossName: rb ? rb.n : "레이드 보스",
+        players: R.players.length,
+        state: R.state,
+        updatedAt: Date.now()
+      });
+    } catch (e) {
+      setTimeout(() => { if (R && R.isHost && R.ready) window._raidLobbySync(); }, 1500);
+    }
+  };
+  setInterval(() => {
+    if (R && R.isHost && R.ready && (R.state === "lobby" || R.state === "fighting" || R.state === "win" || R.state === "lose")) {
+      window._raidLobbySync();
+    }
+  }, 4000);
+  document.addEventListener("visibilitychange", () => {
+    if (document.visibilityState === "visible" && (!lobbyCh || lobbyCh.state === "closed" || lobbyCh.state === "errored")) {
+      window._raidLobbyEnsure(true);
+    }
+  });
+  window._raidLobbyUntrack = async () => {
+    if (lobbyCh) {
+      try { await lobbyCh.untrack(); } catch (e) {}
+    }
+  };
+  window._raidLobbyEnsure();
   window._rankOnline=[];
   window._rankDbRows=[];
   let lastRankFetch=0;
@@ -3873,50 +3916,13 @@ render();
       }
     });
   }catch(e){}
+  try{
+    sb.channel("rankings-rt").on("postgres_changes",{event:"*",schema:"public",table:"rankings"},()=>{
+      if(window._rankDbFetch)window._rankDbFetch(true);
+    }).subscribe();
+  }catch(e){}
   window._rankDbFetch(true);
-    }
-    if (!R || !R.isHost || !R.ready) return;
-    const isJoined = lobbyJoined || (lobbyCh && lobbyCh.state === "joined");
-    if (!lobbyCh || !isJoined) {
-      if (!lobbyRetryT) {
-        lobbyRetryT = setTimeout(() => {
-          lobbyRetryT = null;
-          if (R && R.isHost && R.ready) window._raidLobbySync();
-        }, 1200);
-      }
-      return;
-    }
-    const rb = getRaidBoss();
-    try {
-      await lobbyCh.track({
-        code: R.code,
-        hostName: getNick(),
-        rbIdx: R.rbIdx,
-        bossName: rb ? rb.n : "레이드 보스",
-        players: R.players.length,
-        state: R.state,
-        updatedAt: Date.now()
-      });
-    } catch (e) {
-      setTimeout(() => { if (R && R.isHost && R.ready) window._raidLobbySync(); }, 1500);
-    }
-  };
-  setInterval(() => {
-    if (R && R.isHost && R.ready && (R.state === "lobby" || R.state === "fighting" || R.state === "win" || R.state === "lose")) {
-      window._raidLobbySync();
-    }
-  }, 4000);
-  document.addEventListener("visibilitychange", () => {
-    if (document.visibilityState === "visible" && (!lobbyCh || lobbyCh.state === "closed" || lobbyCh.state === "errored")) {
-      window._raidLobbyEnsure(true);
-    }
-  });
-  window._raidLobbyUntrack = async () => {
-    if (lobbyCh) {
-      try { await lobbyCh.untrack(); } catch (e) {}
-    }
-  };
-  window._raidLobbyEnsure();
+  setInterval(()=>{if(S.tab==="ranking"&&window._rankDbFetch)window._rankDbFetch(true);},5000);
 
   function startKakaoLogin() {
     if (location.protocol === "file:") {
